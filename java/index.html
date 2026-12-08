@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Java 18일 교안</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: 학생이 매일 여는 과정 목차
+   IDEA 강의실 앞 칠판의 18일 시간표
+   PICTURE 18칸 과정 막대(하루 한 칸, 누르면 그날 교안)
+   COLOUR 흰 바탕, 먹색 글자, 진청 #1f4f82 하나
+   TYPE Noto Sans KR 800 제목 + 400 본문
+   LAYOUT 제목 위, 과정 막대 전체 폭, 아래 일차 목록 한 줄씩. 폰은 막대가 3줄 6칸 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11161c);--ink:light-dark(#1b2129,#e8ecf1);--ink2:light-dark(#47515d,#aab4c0);--line:light-dark(#e3e6ea,#26303a);--acc:light-dark(#1f4f82,#7fb0e6);--cell:light-dark(#eef3f8,#18222d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-x:clip;margin:0}
+.band{max-width:980px;margin:0 auto;padding-block:clamp(28px,5vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:0 0 12px}
+.lead{color:var(--ink2);margin:0 0 6px;max-width:42em}
+.meta{color:var(--ink2);font-size:14px;margin:0 0 28px}
+.bar{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:0 0 36px}
+.cell{display:flex;flex-direction:column;gap:6px;padding:12px 10px 14px;background:var(--cell);color:var(--ink);text-decoration:none;border-top:4px solid var(--acc);min-height:104px}
+.cell b{font-size:22px;font-weight:800;color:var(--acc);line-height:1}
+.cell span{font-size:13px;line-height:1.35;color:var(--ink2);overflow-wrap:anywhere;word-break:keep-all}
+.cell:hover,.cell:focus-visible{background:var(--acc)}.cell:hover b,.cell:hover span,.cell:focus-visible b,.cell:focus-visible span{color:var(--bg)}
+ol{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+li a{display:grid;grid-template-columns:3rem minmax(0,1fr) auto;gap:16px;align-items:start;padding:18px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+li a:hover strong,li a:focus-visible strong{color:var(--acc);text-decoration:underline;text-underline-offset:.2em}
+.no{font-size:24px;font-weight:400;color:var(--ink2);font-variant-numeric:tabular-nums;line-height:1.2}
+.tx strong{display:block;font-size:18px;font-weight:600;line-height:1.4;margin-bottom:4px}
+.d{display:block;color:var(--ink2);font-size:15px}
+.go{color:var(--acc);font-size:20px;padding-top:2px}
+.note{margin:24px 0 0;color:var(--ink2);font-size:14px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:600px){.bar{grid-template-columns:repeat(6,minmax(0,1fr))}.cell{min-height:84px;padding:10px 8px}.cell span{font-size:12px;overflow-wrap:anywhere;word-break:keep-all}li a{grid-template-columns:2.2rem minmax(0,1fr);gap:10px}.go{display:none}.no{font-size:18px}}
+</style>
+<main class="band">
+<h1>Java 18일 과정</h1>
+<p class="lead">비전공자를 위한 Java 교안입니다. JDK 21과 Eclipse 설치부터 객체지향, 컬렉션, 스레드까지 수업 예제 그대로 따라 하고, 마지막 날에는 AI 역량평가로 마무리합니다.</p>
+<p class="meta">하루 8시간(1일차 7시간, 18일차 4시간) · 총 139시간 · 학생용</p>
+<nav class="bar" aria-label="일차 바로 가기"><a class="cell" href="day01/" title="1일차 · 개발 환경과 첫 실행"><b>1</b><span>설치·첫 실행</span></a><a class="cell" href="day02/" title="2일차 · 파일 구조와 변수"><b>2</b><span>변수</span></a><a class="cell" href="day03/" title="3일차 · 자료형과 문자열 기초"><b>3</b><span>자료형·문자열</span></a><a class="cell" href="day04/" title="4일차 · 연산자와 조건문"><b>4</b><span>연산자·조건문</span></a><a class="cell" href="day05/" title="5일차 · 조건문 응용과 반복문"><b>5</b><span>반복문</span></a><a class="cell" href="day06/" title="6일차 · 반복문과 배열"><b>6</b><span>배열</span></a><a class="cell" href="day07/" title="7일차 · 배열과 메서드"><b>7</b><span>메서드</span></a><a class="cell" href="day08/" title="8일차 · 클래스와 객체"><b>8</b><span>클래스·객체</span></a><a class="cell" href="day09/" title="9일차 · 생성자와 오버로딩"><b>9</b><span>생성자</span></a><a class="cell" href="day10/" title="10일차 · 패키지와 static"><b>10</b><span>패키지·static</span></a><a class="cell" href="day11/" title="11일차 · 상속과 접근 제어"><b>11</b><span>상속</span></a><a class="cell" href="day12/" title="12일차 · 오버라이딩과 형 변환"><b>12</b><span>오버라이딩</span></a><a class="cell" href="day13/" title="13일차 · 추상 클래스와 인터페이스"><b>13</b><span>인터페이스</span></a><a class="cell" href="day14/" title="14일차 · 문자열, 래퍼, 예외 처리"><b>14</b><span>예외 처리</span></a><a class="cell" href="day15/" title="15일차 · 컬렉션과 제네릭"><b>15</b><span>컬렉션</span></a><a class="cell" href="day16/" title="16일차 · 입출력과 네트워크"><b>16</b><span>입출력</span></a><a class="cell" href="day17/" title="17일차 · 스레드와 람다·Stream"><b>17</b><span>스레드·람다</span></a><a class="cell" href="day18/" title="18일차 · 통합과 AI 역량평가"><b>18</b><span>통합·평가</span></a></nav>
+<ol><li><a href="day01/"><span class="no">01</span><span class="tx"><strong>개발 환경과 첫 실행</strong><span class="d">1일차 · 7시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day02/"><span class="no">02</span><span class="tx"><strong>파일 구조와 변수</strong><span class="d">2일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day03/"><span class="no">03</span><span class="tx"><strong>자료형과 문자열 기초</strong><span class="d">3일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day04/"><span class="no">04</span><span class="tx"><strong>연산자와 조건문</strong><span class="d">4일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day05/"><span class="no">05</span><span class="tx"><strong>조건문 응용과 반복문</strong><span class="d">5일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day06/"><span class="no">06</span><span class="tx"><strong>반복문과 배열</strong><span class="d">6일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day07/"><span class="no">07</span><span class="tx"><strong>배열과 메서드</strong><span class="d">7일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day08/"><span class="no">08</span><span class="tx"><strong>클래스와 객체</strong><span class="d">8일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day09/"><span class="no">09</span><span class="tx"><strong>생성자와 오버로딩</strong><span class="d">9일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day10/"><span class="no">10</span><span class="tx"><strong>패키지와 static</strong><span class="d">10일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day11/"><span class="no">11</span><span class="tx"><strong>상속과 접근 제어</strong><span class="d">11일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day12/"><span class="no">12</span><span class="tx"><strong>오버라이딩과 형 변환</strong><span class="d">12일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day13/"><span class="no">13</span><span class="tx"><strong>추상 클래스와 인터페이스</strong><span class="d">13일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day14/"><span class="no">14</span><span class="tx"><strong>문자열, 래퍼, 예외 처리</strong><span class="d">14일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day15/"><span class="no">15</span><span class="tx"><strong>컬렉션과 제네릭</strong><span class="d">15일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day16/"><span class="no">16</span><span class="tx"><strong>입출력과 네트워크</strong><span class="d">16일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day17/"><span class="no">17</span><span class="tx"><strong>스레드와 람다·Stream</strong><span class="d">17일차 · 8시간</span></span><span class="go" aria-hidden="true">→</span></a></li><li><a href="day18/"><span class="no">18</span><span class="tx"><strong>통합과 AI 역량평가</strong><span class="d">18일차 · 4시간</span></span><span class="go" aria-hidden="true">→</span></a></li></ol>
+<p class="note">각 일차 교안은 목차로 단계를 오가며 읽는 열람본입니다. 휴대폰에서도 열립니다.</p>
+</main>
