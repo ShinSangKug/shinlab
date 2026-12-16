@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="ko">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전체 과정 한 장 지도</title>
+<style>
+:root{
+  --bg:#f6f4ee; --ink:#1f2328; --muted:#5f6670; --line:#c9c4b8; --card:#fff;
+  --front:#2f6fd0; --server:#c2552b; --data:#1f8a5b; --ops:#7a4cc2; --project:#b8860b; --edge:#4b5563; --start:#0f766e;
+  --cap-bg:rgba(20,22,26,.88); --cap-ink:#fff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1b1d21;color:var(--ink);
+  font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;background:var(--bg);overflow:hidden;transform-origin:center center;
+  background-image:radial-gradient(circle,#ddd8cc 1px,transparent 1.2px);background-size:28px 28px;border-radius:6px}
+svg#map{position:absolute;inset:0;width:100%;height:100%}
+.edge{fill:none;stroke-width:3;opacity:0;transition:opacity .6s}
+.edge.on{opacity:.55}
+.node{opacity:0;transition:opacity .6s}
+.node.on{opacity:1}
+.node rect{transition:stroke-width .3s, fill .3s}
+.node text{font-family:inherit}
+.node.hi rect{stroke-width:7}
+.node.dim{opacity:.28}
+.unit text{font-size:21px;fill:#2b2f36}
+.unit.hi text{font-weight:800;fill:#000}
+.unit.hi rect{opacity:1}
+.unit rect{opacity:0;transition:opacity .3s}
+.badge circle{stroke:#fff;stroke-width:3}
+.badge text{fill:#fff;font-weight:800;font-size:22px}
+/* 자막 */
+#cap{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);max-width:1120px;width:max-content;
+  background:var(--cap-bg);color:var(--cap-ink);padding:14px 26px;border-radius:12px;font-size:27px;line-height:1.5;
+  text-align:center;word-break:keep-all;box-shadow:0 6px 24px rgba(0,0,0,.25);transition:opacity .25s}
+#cap:empty{opacity:0}
+#title{position:absolute;left:22px;top:16px;font-size:20px;font-weight:800;color:#3a3f47;background:rgba(255,255,255,.85);
+  padding:6px 14px;border-radius:999px;border:1px solid #ddd6c6}
+#counter{position:absolute;right:22px;top:16px;font-size:16px;color:#3a3f47;background:rgba(255,255,255,.85);padding:6px 12px;border-radius:999px;border:1px solid #ddd6c6}
+/* 아래 조작 막대 */
+#bar{position:absolute;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;gap:6px;padding:0 12px;background:rgba(255,255,255,.92);border-top:1px solid #ddd6c6}
+#bar button,#bar select{font:inherit;font-size:15px;border:1px solid #cfc8b8;background:#fff;border-radius:8px;padding:5px 11px;cursor:pointer;color:#1f2328}
+#bar button:hover{background:#f1ede3}
+#bar button.on{background:#1f2328;color:#fff;border-color:#1f2328}
+#prog{flex:1;height:8px;background:#e6e0d3;border-radius:99px;overflow:hidden;cursor:pointer;margin:0 6px}
+#prog i{display:block;height:100%;width:0;background:#c2552b;transition:width .3s}
+/* 오버레이 장면 */
+.ov{position:absolute;inset:0 0 46px 0;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s}
+.ov.on{opacity:1}
+.ov .panel{background:rgba(246,244,238,.96);border:1px solid #ddd6c6;border-radius:18px;padding:34px 40px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+#ov-cover .panel{text-align:center;padding:60px 80px;background:#fff}
+#ov-cover h1{margin:0 0 12px;font-size:54px;letter-spacing:-1px}
+#ov-cover p{margin:0;font-size:26px;color:var(--muted)}
+#ov-cover .chips{margin-top:28px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.chip{padding:6px 14px;border-radius:999px;color:#fff;font-weight:700;font-size:18px}
+/* 쇼핑몰 */
+.shop{width:820px;background:#fff;border-radius:14px;border:1px solid #ddd;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.shop .top{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#eceae4}
+.shop .dot{width:12px;height:12px;border-radius:50%;background:#e06c5c}.shop .dot+.dot{background:#e8b84a}.shop .dot+.dot+.dot{background:#5fbf6a}
+.shop .url{flex:1;margin-left:10px;background:#fff;border-radius:6px;padding:4px 10px;font-size:15px;color:#666}
+.shop .head{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid #eee}
+.shop .logo{font-weight:900;font-size:26px;color:#1a5fb4}
+.shop .cart{font-size:18px;background:#1a5fb4;color:#fff;border-radius:999px;padding:6px 14px;transition:transform .3s}
+.shop .cart.bump{transform:scale(1.18)}
+.shop .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:20px 24px 26px}
+.shop .card{border:1px solid #e6e6e6;border-radius:10px;padding:14px;text-align:center}
+.shop .ph{height:86px;border-radius:8px;background:#f0f3f8;display:flex;align-items:center;justify-content:center;font-size:44px}
+.shop .nm{margin:10px 0 2px;font-weight:700;font-size:18px}
+.shop .pr{color:#c2552b;font-weight:800;font-size:18px}
+.shop .bt{margin-top:8px;background:#1f2328;color:#fff;border-radius:6px;padding:6px;font-size:15px}
+.shop .bt.press{background:#c2552b}
+/* 흐름 */
+.flow{display:flex;align-items:center;gap:34px;position:relative}
+.fbox{width:270px;height:250px;border-radius:18px;background:#fff;border:4px solid #ccc;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:transform .4s, box-shadow .4s}
+.fbox .ic{font-size:62px}
+.fbox b{font-size:28px;margin-top:8px}
+.fbox span{font-size:19px;color:var(--muted);margin-top:4px}
+.fbox.hi{transform:scale(1.07);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.arrow{font-size:40px;color:#9aa0a8}
+#packet{position:absolute;top:-8px;left:0;padding:6px 12px;border-radius:999px;background:#c2552b;color:#fff;font-weight:800;font-size:18px;opacity:0;transition:left 1.1s ease-in-out, opacity .3s}
+/* 여정(시간 막대) */
+.journey{width:1150px}
+.journey h2{margin:0 0 16px;font-size:30px}
+.jrow{display:flex;height:74px;border-radius:10px;overflow:hidden;border:1px solid #d9d2c2}
+.jseg{position:relative;display:flex;align-items:flex-end;justify-content:center;color:#fff;font-weight:800;font-size:13px;opacity:.25;transition:opacity .4s, transform .4s;border-right:1px solid rgba(255,255,255,.7)}
+.jseg.on{opacity:1}
+.jseg em{position:absolute;top:6px;font-style:normal;font-size:15px}
+.jlabels{display:flex;margin-top:8px}
+.jlabels div{font-size:13px;color:#444;text-align:center;overflow:hidden;white-space:nowrap}
+.jgroups{display:flex;gap:10px;margin-top:22px}
+.jg{flex:1;border-radius:12px;padding:14px 16px;background:#fff;border:2px solid #ddd;opacity:.3;transition:opacity .4s}
+.jg.on{opacity:1}
+.jg b{display:block;font-size:22px}
+.jg span{font-size:17px;color:var(--muted)}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.mc{background:#fff;border:2px solid #d9d2c2;border-radius:12px;padding:12px 9px;min-height:330px;opacity:.3;transition:opacity .4s, transform .4s}
+.mc.on{opacity:1;transform:translateY(-6px);border-color:#1f2328}
+.mc h3{margin:0;font-size:21px}.mc .dt{font-size:13px;color:var(--muted);margin:2px 0 10px}
+.mc ul{margin:0;padding:0}.mc li{list-style:none;font-size:15px;font-weight:700;color:#fff;border-radius:8px;padding:7px 8px;margin-bottom:6px;line-height:1.3;word-break:keep-all}
+.mc li small{display:block;font-weight:400;font-size:12px;opacity:.95}
+/* 공부 방법 */
+.study{display:flex;flex-direction:column;align-items:center;gap:22px}
+.loop{display:flex;gap:18px;align-items:center}
+.st{width:200px;height:170px;border-radius:16px;background:#fff;border:3px solid #ddd;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:.3;transition:opacity .4s, transform .4s}
+.st.on{opacity:1;transform:translateY(-6px)}
+.st .n{font-size:16px;color:#fff;background:#1f2328;border-radius:999px;padding:2px 10px}
+.st .ic{font-size:46px;margin:6px 0}
+.st b{font-size:24px}
+.st span{font-size:16px;color:var(--muted)}
+.extra{display:flex;gap:18px}
+.ex{background:#fff;border:2px dashed #c9c4b8;border-radius:14px;padding:14px 22px;font-size:20px;opacity:.3;transition:opacity .4s}
+.ex.on{opacity:1}
+/* 대본 */
+#script{position:absolute;right:0;top:0;bottom:46px;width:440px;background:#fff;border-left:1px solid #ddd6c6;overflow:auto;padding:16px 18px;transform:translateX(100%);transition:transform .35s;font-size:15px;line-height:1.6}
+#script.open{transform:none}
+#script h3{margin:0 0 10px;font-size:18px}
+#script .sc{padding:8px 10px;border-radius:8px;cursor:pointer;margin-bottom:4px}
+#script .sc:hover{background:#f6f4ee}
+#script .sc.cur{background:#fff3e8;outline:2px solid #e9b48c}
+#script .sc b{display:block;font-size:14px;color:#8a5a2b}
+#help{position:absolute;left:50%;transform:translateX(-50%);top:22px;font-size:13px;color:#6b7280}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <svg id="map" viewBox="0 0 3600 2200" preserveAspectRatio="xMidYMid meet"><g id="edges"></g><g id="nodes"></g></svg>
+
+  <div class="ov" id="ov-cover"><div class="panel">
+    <h1>풀스택 개발자 과정 한 장 지도</h1>
+    <p>2026.12.17 ~ 2027.06.30 · 7개월 · 13개 과정 · 끝에는 내 손으로 만든 쇼핑몰을 인터넷에</p>
+    <div class="chips">
+      <span class="chip" style="background:var(--start)">기초·Git</span><span class="chip" style="background:var(--server)">서버</span><span class="chip" style="background:var(--data)">데이터</span>
+      <span class="chip" style="background:var(--front)">화면</span><span class="chip" style="background:var(--ops)">배포·운영</span>
+      <span class="chip" style="background:var(--project)">프로젝트</span><span class="chip" style="background:var(--edge)">취업·수료</span>
+    </div></div></div>
+
+  <div class="ov" id="ov-shop"><div class="shop">
+    <div class="top"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">내가 만든 쇼핑몰 · 신몰</span></div>
+    <div class="head"><span class="logo">신몰</span><span class="cart" id="cartN">🛒 장바구니 0</span></div>
+    <div class="grid">
+      <div class="card"><div class="ph">🖱️</div><div class="nm">무선 마우스</div><div class="pr">25,000원</div><div class="bt" id="buy1">담기</div></div>
+      <div class="card"><div class="ph">⌨️</div><div class="nm">기계식 키보드</div><div class="pr">89,000원</div><div class="bt" id="buy2">담기</div></div>
+      <div class="card"><div class="ph">🥤</div><div class="nm">텀블러</div><div class="pr">15,000원</div><div class="bt" id="buy3">담기</div></div>
+    </div></div></div>
+
+  <div class="ov" id="ov-flow"><div class="flow" id="flowRow">
+    <div class="fbox" id="fb-front" style="border-color:var(--front)"><div class="ic">🖥️</div><b>화면</b><span>프론트엔드<br>눈에 보이는 곳</span></div>
+    <div class="arrow">⇄</div>
+    <div class="fbox" id="fb-server" style="border-color:var(--server)"><div class="ic">⚙️</div><b>서버</b><span>백엔드<br>주문을 처리하는 곳</span></div>
+    <div class="arrow">⇄</div>
+    <div class="fbox" id="fb-db" style="border-color:var(--data)"><div class="ic">🗄️</div><b>데이터베이스</b><span>DB<br>기록을 보관하는 창고</span></div>
+    <div id="packet">주문</div>
+  </div></div>
+
+  <div class="ov" id="ov-journey"><div class="panel journey">
+    <h2>달마다 배우는 것 (2026.12.17 ~ 2027.06.30)</h2>
+    <div class="mgrid" id="mgrid"></div>
+  </div></div>
+
+  <div class="ov" id="ov-study"><div class="panel study">
+    <div class="loop">
+      <div class="st" id="st1"><span class="n">1</span><div class="ic">💡</div><b>개념</b><span>그림으로 먼저 보기</span></div>
+      <div class="st" id="st2"><span class="n">2</span><div class="ic">👀</div><b>보기</b><span>선생님 화면 따라 보기</span></div>
+      <div class="st" id="st3"><span class="n">3</span><div class="ic">⌨️</div><b>하기</b><span>내 손으로 직접</span></div>
+      <div class="st" id="st4"><span class="n">4</span><div class="ic">✅</div><b>확인</b><span>스스로 풀어 보기</span></div>
+    </div>
+    <div class="extra"><div class="ex" id="ex1">🤖 AI에게 묻고 → 직접 실행해 확인</div><div class="ex" id="ex2">📝 다음 날 첫 10분, 어제 과제 함께 확인</div></div>
+  </div></div>
+
+  <div id="title"></div><div id="counter"></div>
+  <div id="cap"></div>
+  <div id="help">←/→ 앞뒤 · 스페이스 자동 재생 · F 전체 화면</div>
+  <div id="script"><h3>강사 대본 (장면을 누르면 이동)</h3><div id="scList"></div></div>
+  <div id="bar">
+    <button id="bPrev" title="이전 (←)">◀ 이전</button>
+    <button id="bPlay" title="자동 재생 (스페이스)">▶ 자동 재생</button>
+    <button id="bNext" title="다음 (→)">다음 ▶</button>
+    <div id="prog"><i></i></div>
+    <button id="bTts" title="자막을 소리로 읽기">🔈 읽어 주기 꺼짐</button>
+    <select id="speed" title="속도"><option value="0.8">느리게</option><option value="1" selected>보통</option><option value="1.25">빠르게</option></select>
+    <button id="bScript">📜 대본</button>
+    <button id="bFull" title="전체 화면 (F)">⛶</button>
+  </div>
+</div></div>
+
+<script>
+// ===== 과정 데이터 (course_units.json 기준) =====
+const CATS = {
+  data:{name:'데이터', color:'var(--data)', side:'R'},
+  server:{name:'서버 (백엔드)', color:'var(--server)', side:'R'},
+  ops:{name:'배포·운영', color:'var(--ops)', side:'R'},
+  start:{name:'시작 (기초·도구)', color:'var(--start)', side:'L'},
+  front:{name:'화면 (프론트엔드)', color:'var(--front)', side:'L'},
+  project:{name:'프로젝트', color:'var(--project)', side:'L'},
+  edge:{name:'끝 (취업·수료)', color:'var(--edge)', side:'L'}
+};
+const CAT_ORDER = {R:['data','server','ops'], L:['start','front','project','edge']};
+const SUBJ = [
+ {id:'basic',cat:'start',o:1,name:'기초',m:'1개월차',h:3,u:['컴퓨터의 구성','운영체제와 파일·폴더','인터넷과 웹의 동작']},
+ {id:'git',cat:'start',o:2,name:'Git & GitHub',m:'1개월차',h:8,u:['셸 명령 기초','commit으로 기록 남기기','GitHub에 push','브랜치와 PR']},
+ {id:'html',cat:'front',o:3,name:'HTML & CSS',m:'1개월차',h:62,u:['HTML과 웹 접근성','CSS와 반응형 화면']},
+ {id:'js',cat:'front',o:4,name:'JavaScript',m:'1~2개월차',h:102,u:['JavaScript와 DOM','React 컴포넌트와 상태','Fetch와 라우팅','SPA 통합 점검']},
+ {id:'db',cat:'data',o:5,name:'Database',m:'2개월차',h:68,u:['DB 연결과 관계 모델','SQL 조회와 변경','조인과 집계','정규화와 트랜잭션','인덱스와 실행 계획']},
+ {id:'java',cat:'server',o:6,name:'Java',m:'2~3개월차',h:151,u:['JDK 확인과 첫 프로그램','기본 타입과 분기','반복·배열·메서드','객체와 예외','컬렉션과 함수형 기초','파일과 테스트','네트워크 Java','Java와 JDBC']},
+ {id:'jsp',cat:'server',o:7,name:'JSP & MVC',m:'3개월차',h:60,u:['Servlet과 HTTP','JSP·EL·JSTL','MVC와 요청 흐름','영속성 계층','배포와 회귀']},
+ {id:'semi',cat:'project',o:8,name:'세미 프로젝트',m:'3~4개월차',h:160,u:['문제 정의와 팀 구성','설계와 실행 기준선','기능 구현','통합과 오류 수정','시연 리허설','발표와 회고']},
+ {id:'spring',cat:'server',o:9,name:'Spring Boot & JPA',m:'4~5개월차',h:112,u:['프로젝트 시작','MVC와 JSON 응답','폼과 리다이렉트','폼 입력 요소와 Lombok·로그','폼 검증과 오류 메시지','REST와 JPA 영속성','오류 처리와 테스트','OAuth 2.0 로그인','React와 REST 통합','파이널 프로젝트 준비']},
+ {id:'aws',cat:'ops',o:10,name:'AWS 클라우드·CI/CD 배포',m:'5~6개월차',h:112,u:['AWS 계정과 네트워크','데이터와 정적 자산','CI 파이프라인 (GitHub Actions)','CD와 검증','IaC와 GitOps 동기화','운영 모의 훈련']},
+ {id:'final',cat:'project',o:11,name:'파이널 프로젝트',m:'6~7개월차',h:208,u:['요구사항과 검수 기준','구조와 초기 배포','핵심 기능 구현','품질 검증','배포와 운영','발표 초안과 결함 선별','결함 보강과 회귀 검증','최종 시연과 제출']},
+ {id:'mentor',cat:'edge',o:12,name:'멘토링·채용 연계',m:'7개월차',h:8,u:['포트폴리오와 모의 면접','개인 계획과 채용 연계']},
+ {id:'grad',cat:'edge',o:13,name:'수료식',m:'7개월차',h:1,u:['과정 회고와 안내']}
+];
+const TOTAL = SUBJ.reduce((s,x)=>s+x.h,0); // 1055
+
+// ===== 자리 잡기 (가운데 → 분야 → 과목 → 단원) =====
+const W=3600,H=2200,CX=1800,CY=1100;
+const X = {R:{cat:2230,sub:2640,unit:3020}, L:{cat:1370,sub:960,unit:580}};
+const N = {}; // id → {x,y,w,h,kind,...}
+function layoutSide(side){
+  const cats = CAT_ORDER[side];
+  const subs = cats.flatMap(c=>SUBJ.filter(s=>s.cat===c));
+  const units = subs.reduce((a,s)=>a+s.u.length,0);
+  const top=110, bottom=H-110, gU=1, gS=0.9, gC=1.6;
+  const slots = units + gS*(subs.length-1) + gC*(cats.length-1);
+  const step = Math.min(56,(bottom-top)/slots);
+  let y = top + ((bottom-top) - step*slots)/2;
+  cats.forEach((c,ci)=>{
+    if(ci) y += step*gC;
+    const cs = SUBJ.filter(s=>s.cat===c); const ys=[];
+    cs.forEach((s,si)=>{
+      if(si) y += step*gS;
+      const uy=[];
+      s.u.forEach((t,i)=>{ N[s.id+':'+i]={kind:'unit',x:X[side].unit,y:y+step/2,text:t,side,parent:s.id,cat:c}; uy.push(y+step/2); y+=step; });
+      const sy=(uy[0]+uy[uy.length-1])/2; ys.push(sy);
+      N[s.id]={kind:'sub',x:X[side].sub,y:sy,text:s.name,side,parent:'c_'+c,cat:c,s};
+    });
+    N['c_'+c]={kind:'cat',x:X[side].cat,y:(ys[0]+ys[ys.length-1])/2,text:CATS[c].name,side,parent:'root',cat:c};
+  });
+}
+layoutSide('R'); layoutSide('L');
+N.root={kind:'root',x:CX,y:CY,text:'풀스택 개발자 과정',side:'C',cat:null};
+
+// ===== 그리기 =====
+const NS='http://www.w3.org/2000/svg';
+const gE=document.getElementById('edges'), gN=document.getElementById('nodes');
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const meas=el('text',{x:-9999,y:-9999,'font-size':21},gN);
+function tw(t,fs,bold){meas.setAttribute('font-size',fs);meas.setAttribute('font-weight',bold?800:400);meas.textContent=t;return meas.getComputedTextLength();}
+const colorOf=id=>{const n=N[id];return n.cat?CATS[n.cat].color:'#1f2328';};
+const nodeEls={}, edgeEls={};
+function box(n){ // 왼쪽·오른쪽 끝
+  return {l:n.x-n.w/2, r:n.x+n.w/2};
+}
+for(const id in N){
+  const n=N[id]; const g=el('g',{class:'node '+n.kind,'data-id':id},gN); nodeEls[id]=g;
+  if(n.kind==='root'){
+    n.w=520;n.h=170;
+    el('rect',{x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h,rx:30,fill:'#1f2328',stroke:'#1f2328','stroke-width':4},g);
+    el('text',{x:n.x,y:n.y-12,'text-anchor':'middle','font-size':42,'font-weight':800,fill:'#fff'},g).textContent=n.text;
+    el('text',{x:n.x,y:n.y+42,'text-anchor':'middle','font-size':28,fill:'#e6e0d3'},g).textContent='2026.12.17 ~ 2027.06.30 · '+SUBJ.length+'개 과정';
+  } else if(n.kind==='cat'){
+    n.w=tw(n.text,32,true)+60;n.h=76;
+    el('rect',{x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h,rx:38,fill:colorOf(id),stroke:colorOf(id),'stroke-width':3},g);
+    el('text',{x:n.x,y:n.y+11,'text-anchor':'middle','font-size':32,'font-weight':800,fill:'#fff'},g).textContent=n.text;
+  } else if(n.kind==='sub'){
+    const s=n.s; const sub=s.m;
+    n.w=Math.max(tw(n.text,28,true),tw(sub,21))+96;n.h=92;
+    el('rect',{x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h,rx:16,fill:'#fff',stroke:colorOf(id),'stroke-width':4},g);
+    el('text',{x:n.x+18,y:n.y-4,'text-anchor':'middle','font-size':28,'font-weight':800,fill:'#1f2328'},g).textContent=n.text;
+    el('text',{x:n.x+18,y:n.y+28,'text-anchor':'middle','font-size':21,fill:'#5f6670'},g).textContent=sub;
+    const b=el('g',{class:'badge'},g);
+    el('circle',{cx:n.x-n.w/2+30,cy:n.y,r:22,fill:colorOf(id)},b);
+    el('text',{x:n.x-n.w/2+30,y:n.y+8,'text-anchor':'middle'},b).textContent=s.o;
+  } else {
+    n.w=tw(n.text,21)+24;n.h=36;
+    const left = n.side==='R'? n.x : n.x-n.w;
+    n.x = left + n.w/2; // 가운데 기준으로 바꿔 둠
+    el('rect',{x:left,y:n.y-n.h/2,width:n.w,height:n.h,rx:8,fill:'#fff4d6',stroke:colorOf(id),'stroke-width':2},g);
+    el('circle',{cx:n.side==='R'?left+2:left+n.w-2,cy:n.y,r:5,fill:colorOf(id)},g);
+    el('text',{x:left+12,y:n.y+7},g).textContent=n.text;
+  }
+}
+meas.remove();
+for(const id in N){
+  const n=N[id]; if(!n.parent) continue; const p=N[n.parent];
+  const dir = n.x>p.x?1:-1;
+  const x1 = p.x + dir*p.w/2, y1=p.y, x2 = n.x - dir*n.w/2, y2=n.y, mx=(x1+x2)/2;
+  edgeEls[id]=el('path',{class:'edge',d:`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`,stroke:colorOf(id)},gE);
+}
+
+// ===== 장면 =====
+const U=(sid,...is)=>is.map(i=>sid+':'+i);
+const ALLU=sid=>SUBJ.find(s=>s.id===sid).u.map((_,i)=>sid+':'+i);
+const withUnits=sid=>[sid,...ALLU(sid)];
+const SCENES=[
+ {t:'시작', ov:'cover', lines:[
+  '안녕하세요. 오늘은 앞으로 우리가 함께 갈 길을 한 장의 지도로 먼저 보겠습니다.',
+  '처음 듣는 말이 많이 나와도 괜찮습니다. 오늘은 외우는 날이 아니라, 어디로 가는지 눈으로 보는 날입니다.']},
+ {t:'끝에 만드는 것', ov:'shop', lines:[
+  {s:'이 과정이 끝나면 여러분은 이런 쇼핑몰 하나를 직접 만들어 인터넷에 올립니다.'},
+  {s:'상품을 보고, 장바구니에 담고, 주문하는 것까지 전부 여러분 손으로 만듭니다.', fx:'buy'},
+  {s:'우리 교안에서는 이 쇼핑몰을 "신몰"이라고 부릅니다.'}]},
+ {t:'쇼핑몰의 세 부분', ov:'flow', lines:[
+  {s:'쇼핑몰은 크게 세 부분으로 되어 있습니다.'},
+  {s:'눈에 보이는 화면을 프론트엔드라고 합니다.', fx:'f:front'},
+  {s:'주문을 받아 계산하고 처리하는 뒤쪽 프로그램을 서버, 또는 백엔드라고 합니다.', fx:'f:server'},
+  {s:'그리고 상품과 주문 기록을 보관하는 창고가 데이터베이스입니다.', fx:'f:db'},
+  {s:'주문 버튼을 누르면 화면이 서버에 부탁하고, 서버가 데이터베이스에 적은 뒤, 결과가 다시 화면으로 돌아옵니다.', fx:'packet'}]},
+ {t:'지도 펼치기', show:['root'], focus:['root'], pad:900, lines:[
+  '이제 이 세 부분을 만드는 법을 어떤 순서로 배우는지, 지도로 펼쳐 보겠습니다.',
+  '가운데가 우리 과정 전체입니다. 2026년 12월 17일에 시작해 2027년 6월 30일에 끝납니다.']},
+ {t:'일곱 갈래', show:Object.keys(CATS).map(c=>'c_'+c), focus:['root',...Object.keys(CATS).map(c=>'c_'+c)], pad:40, lines:[
+  {s:'왼쪽 위는 시작입니다. 기초와, 과정 내내 쓰는 도구 Git을 먼저 익힙니다.', hi:['c_start']},
+  {s:'그다음 눈에 보이는 화면, 배운 것을 모아 만드는 프로젝트, 그리고 취업과 수료가 이어집니다.', hi:['c_front','c_project','c_edge']},
+  {s:'오른쪽은 눈에 보이지 않는 뒤쪽입니다. 데이터, 서버, 그리고 인터넷에 올리는 배포와 운영입니다.', hi:['c_data','c_server','c_ops']},
+  {s:'과목에 붙은 동그라미 번호가 배우는 순서입니다. 1번부터 따라가 보겠습니다.'}]},
+ {t:'① 기초', show:withUnits('basic'), focus:['c_start',...withUnits('basic')], lines:[
+  {s:'1번. 첫날은 기초입니다. 웹툰 11편으로 컴퓨터와 인터넷을 쉽게 봅니다.', hi:['basic']},
+  {s:'컴퓨터가 어떤 부품으로 이루어져 있고, 각 부품이 무슨 일을 하는지 알아봅니다.', hi:U('basic',0)},
+  {s:'운영체제가 무엇인지, 파일과 폴더는 어떻게 정리되는지 배웁니다.', hi:U('basic',1)},
+  {s:'그리고 인터넷과 웹이 어떻게 움직이는지, 큰 그림을 먼저 봅니다.', hi:U('basic',2)}]},
+ {t:'② Git & GitHub', show:withUnits('git'), focus:['c_start',...withUnits('git')], lines:[
+  {s:'2번. Git과 GitHub입니다. 짧지만 과정 내내 매일 씁니다. 처음은 기초 웹툰 6편으로 시작합니다.', hi:['git']},
+  {s:'Git은 내 파일이 언제 어떻게 바뀌었는지 기록을 남겨 두는 도구입니다. 이 기록 한 번을 커밋이라고 합니다.', hi:U('git',0,1)},
+  {s:'GitHub는 그 기록을 인터넷에 올려 두는 곳입니다. 올리는 일을 푸시라고 합니다.', hi:U('git',2)},
+  {s:'팀으로 일할 때는 각자 갈래를 나눠 만들고, 합치기 전에 서로 검토를 부탁합니다. 이것이 브랜치와 PR입니다.', hi:U('git',3)}]},
+ {t:'③ HTML & CSS', show:withUnits('html'), focus:['c_front',...withUnits('html')], lines:[
+  {s:'3번. 이제 눈에 보이는 화면을 만듭니다. 첫 달에 배우는 HTML과 CSS입니다.', hi:['html']},
+  {s:'HTML로 화면의 뼈대를 세우고, CSS로 색과 배치를 꾸밉니다. 휴대폰에서도 잘 보이게 만듭니다.', hi:U('html',0,1)}]},
+ {t:'④ JavaScript', show:withUnits('js'), focus:['c_front',...withUnits('js')], lines:[
+  {s:'4번. JavaScript입니다. 우리가 처음 배우는 프로그래밍 언어로, 1개월차 끝부터 2개월차까지 배웁니다.', hi:['js']},
+  {s:'변수, 조건, 반복으로 누르면 움직이는 화면을 만듭니다. 여기서 익힌 생각법은 뒤의 Java에서 그대로 다시 씁니다.', hi:U('js',0)},
+  {s:'그리고 화면 개발에 많이 쓰는 React로, 장바구니가 있는 신몰 화면을 완성합니다.', hi:U('js',1,2,3)}]},
+ {t:'⑤ Database', show:withUnits('db'), focus:['c_data',...withUnits('db')], lines:[
+  {s:'5번. 데이터베이스입니다. 2개월차에 배웁니다.', hi:['db']},
+  {s:'쇼핑몰의 상품, 회원, 주문은 모두 표 모양으로 데이터베이스에 저장됩니다.', hi:U('db',0)},
+  {s:'SQL이라는 말로 데이터를 찾고, 넣고, 고치고, 지웁니다.', hi:U('db',1)},
+  {s:'여러 표를 이어 보는 조인, 표를 알맞게 나누는 정규화, 빨리 찾게 해 주는 인덱스까지 배웁니다.', hi:U('db',2,3,4)}]},
+ {t:'⑥ Java', show:withUnits('java'), focus:['c_server',...withUnits('java')], lines:[
+  {s:'6번. Java입니다. 2개월차부터 3개월차까지, 한 과목으로는 가장 깁니다.', hi:['java']},
+  {s:'Java는 서버를 만드는 언어입니다. JavaScript에서 배운 변수, 조건, 반복이 여기서 더 단단해집니다.', hi:U('java',0,1,2)},
+  {s:'상품과 주문을 객체로 만들고, 잘못된 입력을 막는 예외 처리, 여러 데이터를 다루는 컬렉션을 배웁니다.', hi:U('java',3,4)},
+  {s:'파일, 테스트, 네트워크를 거쳐 마지막에는 Java 프로그램에서 앞에서 배운 데이터베이스를 직접 다룹니다.', hi:U('java',5,6,7)}]},
+ {t:'⑦ JSP & MVC', show:withUnits('jsp'), focus:['c_server',...withUnits('jsp')], lines:[
+  {s:'7번. JSP와 MVC입니다. 3개월차에 배웁니다.', hi:['jsp']},
+  {s:'화면이 보낸 요청을 서버가 어떻게 받고, 처리하고, 돌려주는지 기본 원리를 배웁니다.', hi:U('jsp',0,1)},
+  {s:'일을 나눠 맡는 MVC 구조로 상품 목록을 만들고, 데이터베이스와 연결해 봅니다.', hi:U('jsp',2,3,4)}]},
+ {t:'⑧ 세미 프로젝트', show:withUnits('semi'), focus:['c_project',...withUnits('semi')], lines:[
+  {s:'8번. 여기까지 배운 것을 모아 첫 팀 프로젝트, 세미 프로젝트를 합니다. 3개월차부터 4개월차까지입니다.', hi:['semi']},
+  {s:'팀을 짜고 GitHub에 팀 저장소를 만든 다음, 상품, 회원, 주문 기능을 나눠 만듭니다.', hi:U('semi',0,1,2)},
+  {s:'서로 이어 붙이며 오류를 고치고, 마지막에 사람들 앞에서 시연하고 발표합니다.', hi:U('semi',3,4,5)}]},
+ {t:'⑨ Spring Boot & JPA', show:withUnits('spring'), focus:['c_server',...withUnits('spring')], lines:[
+  {s:'9번. 회사에서 서버를 만들 때 많이 쓰는 Spring Boot와 JPA입니다. 4개월차부터 5개월차까지 배웁니다.', hi:['spring']},
+  {s:'세미 프로젝트에서 직접 손으로 했던 일을, Spring Boot로 더 빠르고 깔끔하게 만드는 법을 배웁니다.', hi:U('spring',0,1,2,3,4)},
+  {s:'JPA는 SQL을 일일이 쓰지 않고도 Java 객체를 데이터베이스에 저장하게 도와주는 기술입니다.', hi:U('spring',5,6)},
+  {s:'로그인 기능을 붙이고, React 화면과 서버를 하나로 이은 뒤 파이널 프로젝트를 준비합니다.', hi:U('spring',7,8,9)}]},
+ {t:'⑩ AWS 클라우드·CI/CD 배포', show:withUnits('aws'), focus:['c_ops',...withUnits('aws')], lines:[
+  {s:'10번. 만든 쇼핑몰을 인터넷에 올리는 방법입니다. AWS 클라우드와 CI/CD 배포로, 5개월차부터 6개월차까지 배웁니다.', hi:['aws']},
+  {s:'AWS는 인터넷에 있는 빌려 쓰는 컴퓨터입니다. 여기에 우리 쇼핑몰을 올립니다.', hi:U('aws',0,1)},
+  {s:'CI/CD는 GitHub에 올릴 때마다 자동으로 검사하고 배포해 주는 흐름입니다. 마지막에 운영 훈련까지 합니다.', hi:U('aws',2,3,4,5)}]},
+ {t:'⑪ 파이널 프로젝트', show:withUnits('final'), focus:['c_project',...withUnits('final')], lines:[
+  {s:'11번. 과정의 꼭대기, 파이널 프로젝트입니다. 6개월차부터 마지막 7개월차까지, 가장 깁니다.', hi:['final']},
+  {s:'이번에는 만드는 데서 끝나지 않고, 인터넷에 올려 실제로 운영하는 것까지 합니다.', hi:['final']},
+  {s:'요구사항을 정하고, 처음부터 올릴 길을 깔고, 기능을 만들고, 품질을 검사합니다.', hi:U('final',0,1,2,3)},
+  {s:'배포와 운영을 해 보고, 나온 문제를 고친 뒤 최종 시연과 제출로 마무리합니다.', hi:U('final',4,5,6,7)}]},
+ {t:'⑫⑬ 취업 준비와 수료', show:[...withUnits('mentor'),...withUnits('grad')], focus:['c_edge',...withUnits('mentor'),...withUnits('grad')], lines:[
+  {s:'12번. 마지막 7개월차에는 포트폴리오를 정리하고 모의 면접을 보며 취업을 준비합니다.', hi:withUnits('mentor')},
+  {s:'13번. 그리고 수료식입니다. 처음 지도를 펼쳤던 오늘을 떠올리며 함께 돌아보겠습니다.', hi:withUnits('grad')}]},
+ {t:'전체 지도', focus:['ALL'], lines:[
+  '이것이 우리 과정 전체 지도입니다.',
+  '지금은 낯선 말이 많지만, 하루에 한 칸씩 채워 가면 됩니다.']},
+ {t:'달마다 배우는 것', ov:'journey', lines:[
+  {s:'달별로 나눠 보면 이렇습니다. 2026년 12월 17일부터 2027년 6월 30일까지, 모두 7개월입니다.', fx:'m:all'},
+  {s:'1개월차에는 기초와 Git으로 시작해, HTML과 CSS로 화면을 만들고 JavaScript를 시작합니다.', fx:'m:1'},
+  {s:'2개월차에는 JavaScript를 마무리하고, 데이터베이스를 배운 뒤 Java를 시작합니다.', fx:'m:2'},
+  {s:'3개월차에는 Java를 마무리하고 JSP와 MVC를 배운 뒤, 첫 팀 프로젝트인 세미 프로젝트를 시작합니다.', fx:'m:3'},
+  {s:'4개월차에는 세미 프로젝트를 발표로 마무리하고, Spring Boot와 JPA를 시작합니다.', fx:'m:4'},
+  {s:'5개월차에는 Spring Boot와 JPA를 마무리하고, AWS 클라우드와 배포를 시작합니다.', fx:'m:5'},
+  {s:'6개월차에는 배포를 마무리하고, 가장 큰 파이널 프로젝트를 시작합니다.', fx:'m:6'},
+  {s:'마지막 7개월차에는 파이널 프로젝트를 마무리하고, 취업 준비를 한 뒤 수료합니다.', fx:'m:7'}]},
+ {t:'매일 공부하는 방법', ov:'study', lines:[
+  {s:'매일 수업은 같은 순서로 갑니다.', fx:'s:0'},
+  {s:'먼저 개념을 그림으로 보고, 선생님 화면으로 한 단계씩 따라 보고, 내 손으로 직접 해 보고, 스스로 확인합니다.', fx:'s:4'},
+  {s:'모르는 것은 AI에게 물어도 됩니다. 다만 그 답이 맞는지는 꼭 직접 실행해서 확인합니다.', fx:'s:5'},
+  {s:'그리고 다음 날 첫 10분은 어제 과제를 함께 확인합니다.', fx:'s:6'}]},
+ {t:'마무리', focus:['ALL'], lines:[
+  {s:'기억할 것은 하나입니다. 처음에 모르는 것은 당연합니다. 막히면 묻고, 직접 해 보면 됩니다.'},
+  {s:'그럼 1번, 기초부터 함께 시작하겠습니다.', hi:withUnits('basic')}]}
+];
+SCENES.forEach(sc=>sc.lines=sc.lines.map(l=>typeof l==='string'?{s:l}:l));
+
+// 장면마다 보이는 노드 = 앞 장면까지 쌓인 것
+const shownUpTo=[]; {let acc=new Set();
+  SCENES.forEach(sc=>{ (sc.show||[]).forEach(id=>acc.add(id)); if(sc.focus&&sc.focus[0]==='ALL') Object.keys(N).forEach(id=>acc.add(id)); shownUpTo.push(new Set(acc)); });}
+
+// ===== 카메라 =====
+let vb={x:0,y:0,w:W,h:H}, anim=null;
+const svg=document.getElementById('map');
+function setVB(v){svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);}
+function bboxOf(ids,pad){
+  if(ids[0]==='ALL') ids=Object.keys(N);
+  let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
+  ids.forEach(id=>{const n=N[id];if(!n)return;x1=Math.min(x1,n.x-n.w/2);x2=Math.max(x2,n.x+n.w/2);y1=Math.min(y1,n.y-n.h/2);y2=Math.max(y2,n.y+n.h/2);});
+  pad=pad??120; x1-=pad;x2+=pad;y1-=pad;y2+=pad; y2+=(y2-y1)*0.24; // 아래 자막 자리
+  let w=x2-x1,h=y2-y1; const r=1280/674;
+  if(w/h<r){const nw=h*r;x1-=(nw-w)/2;w=nw;}else{const nh=w/r;y1-=(nh-h)/2;h=nh;}
+  return {x:x1,y:y1,w,h};
+}
+function flyTo(t,ms=1100){
+  cancelAnimationFrame(anim); const f={...vb}; const st=performance.now();
+  const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  const step=now=>{const p=Math.min(1,(now-st)/ms),e=ease(p);
+    vb={x:f.x+(t.x-f.x)*e,y:f.y+(t.y-f.y)*e,w:f.w+(t.w-f.w)*e,h:f.h+(t.h-f.h)*e};setVB(vb); if(p<1) anim=requestAnimationFrame(step);};
+  anim=requestAnimationFrame(step);
+}
+
+// ===== 장면 실행 =====
+let cur=0, line=0, playing=false, timer=null, tts=false, speed=1;
+const cap=document.getElementById('cap'), $=s=>document.querySelector(s);
+const OVS=['cover','shop','flow','journey','study'];
+function applyVisibility(i){
+  const vis=shownUpTo[i];
+  for(const id in nodeEls){const on=vis.has(id); nodeEls[id].classList.toggle('on',on); if(edgeEls[id]) edgeEls[id].classList.toggle('on',on);}
+}
+function setHi(ids){
+  const hs=new Set(ids||[]);
+  for(const id in nodeEls){nodeEls[id].classList.toggle('hi',hs.has(id));}
+  // 강조가 단원일 때: 같은 과목의 다른 단원은 흐리게
+  const subs=new Set([...hs].filter(id=>id.includes(':')).map(id=>id.split(':')[0]));
+  for(const id in N){ if(N[id].kind==='unit'){ nodeEls[id].classList.toggle('dim', subs.has(N[id].parent)&&!hs.has(id)); } }
+}
+function showOv(name){OVS.forEach(o=>$('#ov-'+o).classList.toggle('on',o===name)); svg.style.filter=name?'blur(3px)':''; svg.style.opacity=name?.35:1;}
+function resetFx(){
+  ['fb-front','fb-server','fb-db'].forEach(i=>$('#'+i).classList.remove('hi'));
+  const pk=$('#packet');pk.style.opacity=0;pk.style.left='0px';pk.textContent='주문';
+  $('#cartN').textContent='🛒 장바구니 0';['buy1','buy2','buy3'].forEach(i=>$('#'+i).classList.remove('press'));
+  document.querySelectorAll('.mc,.st,.ex').forEach(e=>e.classList.remove('on'));
+}
+function runFx(fx){
+  if(!fx) return;
+  if(fx==='buy'){let n=0;[['buy1',300],['buy3',1300]].forEach(([b,t])=>setTimeout(()=>{$('#'+b).classList.add('press');n++;const c=$('#cartN');c.textContent='🛒 장바구니 '+n;c.classList.add('bump');setTimeout(()=>c.classList.remove('bump'),300);},t));}
+  if(fx.startsWith('f:')){['front','server','db'].forEach(k=>$('#fb-'+k).classList.toggle('hi',k===fx.slice(2)));}
+  if(fx==='packet'){
+    ['fb-front','fb-server','fb-db'].forEach(i=>$('#'+i).classList.remove('hi'));
+    const pk=$('#packet'), row=$('#flowRow'), pos=id=>{const b=$('#'+id),r=row.getBoundingClientRect(),q=b.getBoundingClientRect(),s=r.width/row.offsetWidth;return (q.left-r.left)/s+b.offsetWidth/2-40;};
+    pk.style.transition='none';pk.style.left=pos('fb-front')+'px';pk.textContent='주문';
+    requestAnimationFrame(()=>{pk.style.transition='left 1.1s ease-in-out, opacity .3s';pk.style.opacity=1;
+      const seq=[['fb-server','주문',0],['fb-db','기록',1300],['fb-server','기록 완료',2600],['fb-front','주문 완료 ✓',3900]];
+      seq.forEach(([id,txt,t])=>setTimeout(()=>{pk.textContent=txt;pk.style.left=pos(id)+'px';$('#'+id).classList.add('hi');setTimeout(()=>$('#'+id).classList.remove('hi'),1000);},t+60));});
+  }
+  if(fx.startsWith('m:')){const k=fx.slice(2), cs=[...document.querySelectorAll('.mc')];
+    if(k==='all') cs.forEach((c,i)=>setTimeout(()=>c.classList.add('on'),i*150));
+    else cs.forEach(c=>c.classList.toggle('on',c.dataset.m===k));}
+  if(fx.startsWith('s:')){const n=+fx.slice(2);
+    if(n===4){[1,2,3,4].forEach((i,j)=>setTimeout(()=>$('#st'+i).classList.add('on'),j*900));}
+    if(n===5){[1,2,3,4].forEach(i=>$('#st'+i).classList.add('on'));$('#ex1').classList.add('on');}
+    if(n===6){[1,2,3,4].forEach(i=>$('#st'+i).classList.add('on'));$('#ex1').classList.add('on');$('#ex2').classList.add('on');}}
+}
+function go(i,l=0){
+  cur=Math.max(0,Math.min(SCENES.length-1,i)); line=l; const sc=SCENES[cur];
+  applyVisibility(cur); resetFx(); showOv(sc.ov||null);
+  if(sc.focus) flyTo(bboxOf(sc.focus,sc.pad));
+  $('#title').textContent=sc.t; $('#counter').textContent=(cur+1)+' / '+SCENES.length;
+  $('#prog i').style.width=((cur+1)/SCENES.length*100)+'%';
+  document.querySelectorAll('#scList .sc').forEach((e,k)=>e.classList.toggle('cur',k===cur));
+  const curEl=document.querySelector('#scList .sc.cur'); if(curEl&&$('#script').classList.contains('open')) curEl.scrollIntoView({block:'nearest'});
+  showLine();
+}
+function showLine(){
+  const sc=SCENES[cur], ln=sc.lines[line]; cap.textContent=ln.s;
+  // 앞 줄들의 효과를 이어서 적용(되돌아왔을 때도 같은 화면)
+  if(sc.ov){ for(let k=0;k<=line;k++) if(sc.lines[k].fx && (k===line || !/^(packet|buy)$/.test(sc.lines[k].fx))) runFx(sc.lines[k].fx); }
+  setHi(ln.hi || (line===0 && !sc.ov && sc.show ? [] : []));
+  schedule();
+}
+function lineMs(s){return Math.max(2600, s.length*115)/speed;}
+function schedule(){
+  clearTimeout(timer); if(window.speechSynthesis) speechSynthesis.cancel();
+  if(!playing && !tts) return;
+  const s=SCENES[cur].lines[line].s;
+  if(tts && window.speechSynthesis){
+    const u=new SpeechSynthesisUtterance(s); u.lang='ko-KR'; u.rate=speed; if(koVoice) u.voice=koVoice;
+    u.onend=()=>{ if(playing) timer=setTimeout(next,500); };
+    speechSynthesis.speak(u);
+  } else if(playing){ timer=setTimeout(next,lineMs(s)); }
+}
+function next(){const sc=SCENES[cur]; if(line<sc.lines.length-1){line++;showLine();} else if(cur<SCENES.length-1){go(cur+1);} else {setPlay(false);} }
+function prev(){ if(line>0){line--; go(cur,line);} else if(cur>0){go(cur-1, SCENES[cur-1].lines.length-1);} }
+function setPlay(p){playing=p; $('#bPlay').textContent=p?'⏸ 멈춤':'▶ 자동 재생'; $('#bPlay').classList.toggle('on',p); schedule();}
+
+// 달마다 배우는 것
+const MONTHS=[
+ {n:1,d:'12/17 ~ 1/16',x:[['basic'],['git'],['html'],['js','시작']]},
+ {n:2,d:'1/17 ~ 2/16',x:[['js','마무리'],['db'],['java','시작']]},
+ {n:3,d:'2/17 ~ 3/16',x:[['java','마무리'],['jsp'],['semi','시작']]},
+ {n:4,d:'3/17 ~ 4/16',x:[['semi','마무리'],['spring','시작']]},
+ {n:5,d:'4/17 ~ 5/16',x:[['spring','마무리'],['aws','시작']]},
+ {n:6,d:'5/17 ~ 6/16',x:[['aws','마무리'],['final','시작']]},
+ {n:7,d:'6/17 ~ 6/30',x:[['final','마무리'],['mentor'],['grad']]}];
+(function(){const box=$('#mgrid'),S=Object.fromEntries(SUBJ.map(s=>[s.id,s]));
+  MONTHS.forEach(m=>{const c=document.createElement('div');c.className='mc';c.dataset.m=m.n;
+    c.innerHTML=`<h3>${m.n}개월차</h3><div class="dt">${m.d}</div><ul>`+m.x.map(([id,tag])=>{const s=S[id];
+      return `<li style="background:${CATS[s.cat].color}"><small>${s.o}번${tag?' · '+tag:''}</small>${s.name}</li>`;}).join('')+'</ul>';
+    box.appendChild(c);});})();
+
+// 대본 목록
+(function(){const box=$('#scList');SCENES.forEach((sc,i)=>{const d=document.createElement('div');d.className='sc';d.innerHTML=`<b>${i+1}. ${sc.t}</b>`+sc.lines.map(l=>l.s).join(' ');d.onclick=()=>go(i);box.appendChild(d);});})();
+
+// 음성
+let koVoice=null;
+function pickVoice(){ if(!window.speechSynthesis) return; const v=speechSynthesis.getVoices().filter(x=>/ko/i.test(x.lang));
+  // 자연스러운 남자 음성 먼저 (Edge의 Microsoft InJoon·Hyunsu 등), 없으면 자연 음성, 없으면 아무 한국어 음성
+  const male=/InJoon|Hyunsu|GookMin|BongJin|Male|남성/i, natural=/Natural|Online|Neural/i;
+  koVoice=v.find(x=>male.test(x.name)&&natural.test(x.name))||v.find(x=>male.test(x.name))||v.find(x=>natural.test(x.name))||v[0]||null;
+  const b=document.getElementById('bTts'); if(b) b.title=koVoice?('음성: '+koVoice.name):'한국어 음성 없음'; }
+if(window.speechSynthesis){pickVoice(); speechSynthesis.onvoiceschanged=pickVoice;}
+$('#bTts').onclick=()=>{
+  if(!window.speechSynthesis){alert('이 브라우저는 읽어 주기를 지원하지 않습니다.');return;}
+  pickVoice(); if(!koVoice && !tts){ if(!confirm('이 PC에서 한국어 음성을 찾지 못했습니다. 그래도 켤까요? (영어 음성으로 읽힐 수 있습니다)')) return; }
+  if(!tts && koVoice && !/InJoon|Hyunsu|GookMin|BongJin|Male|남성/i.test(koVoice.name) && !window._toldEdge){window._toldEdge=1; alert('이 브라우저에는 자연스러운 남자 음성이 없어 다른 음성으로 읽습니다. Microsoft Edge로 열면 남자 음성(InJoon)으로 읽힙니다.');} tts=!tts; $('#bTts').textContent=tts?'🔊 읽어 주기 켜짐':'🔈 읽어 주기 꺼짐'; $('#bTts').classList.toggle('on',tts); schedule();
+};
+$('#bPrev').onclick=prev; $('#bNext').onclick=next; $('#bPlay').onclick=()=>setPlay(!playing);
+$('#speed').onchange=e=>{speed=+e.target.value;schedule();};
+$('#bScript').onclick=()=>{$('#script').classList.toggle('open');$('#bScript').classList.toggle('on');};
+$('#bFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
+$('#prog').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();go(Math.floor((e.clientX-r.left)/r.width*SCENES.length));};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT') return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();next();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev();}
+  else if(e.key===' '){e.preventDefault();setPlay(!playing);}
+  else if(e.key==='f'||e.key==='F'){$('#bFull').click();}
+});
+$('#map').addEventListener('click',next);
+
+// 화면 크기에 맞추기
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform=`scale(${s})`;}
+addEventListener('resize',fit); fit();
+setVB(vb); go(0);
+</script>
+</body>
+</html>
