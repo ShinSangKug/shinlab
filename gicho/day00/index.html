@@ -292,6 +292,7 @@
   .ts-title strong{display:block;font-size:clamp(1.5rem,5vw,2.3rem);font-weight:800;line-height:1.3}
   .ts-terms{margin:0;display:grid;gap:8px}
   .ts-terms > div{display:grid;grid-template-columns:minmax(5.5em,auto) minmax(0,1fr);gap:12px;padding:8px 10px;background:var(--tint);border-left:3px solid var(--accent)}
+  @media(max-width:560px){.ts-terms > div{grid-template-columns:minmax(0,1fr);gap:2px}} /* 휴대폰 폭: 용어 이름 아래에 뜻 (2026-12-19, 긴 이름에 뜻 칸이 찌그러지던 문제) */
   .ts-terms dt{font-weight:800}.ts-terms dd{margin:0}
   .toon-talk{display:flex;flex-direction:column;gap:10px}
   .toon-bubble{font-weight:600}
