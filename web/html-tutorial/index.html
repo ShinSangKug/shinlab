@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>처음 배우는 HTML 자습서</title>
+<style>
+  :root { --ink:#1d2723; --soft:#56635d; --line:#c5cec9; --pale:#f1f5f2; --main:#0b6b57; --code:#20302a; --bad:#a8291c; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; color: var(--ink); background: #fff; font: 18px/1.75 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif; word-break: keep-all; }
+  a { color: var(--main); }
+  code { padding: 1px 6px; background: #e4ece7; border-radius: 4px; font: .94em Consolas,"D2Coding",monospace; overflow-wrap: anywhere; }
+  button { font: inherit; font-size: 16px; padding: 7px 16px; border: 1px solid var(--main); border-radius: 6px; background: #fff; color: var(--main); cursor: pointer; }
+  button.go { background: var(--main); color: #fff; }
+  button:hover { filter: brightness(.94); }
+  :focus-visible { outline: 3px solid #e08a00; outline-offset: 2px; }
+
+  .page { display: grid; grid-template-columns: 270px minmax(0,1fr); }
+  aside { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 20px; background: var(--pale); border-right: 1px solid var(--line); }
+  aside strong { display: block; font-size: 20px; line-height: 1.4; }
+  progress { width: 100%; height: 12px; margin-top: 14px; accent-color: var(--main); }
+  #count { margin: 0 0 14px; font-size: 15px; color: var(--soft); }
+  aside ol { margin: 0; padding: 0; list-style: none; }
+  aside li a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 6px; color: var(--ink); font-size: 16px; text-decoration: none; }
+  aside li a:hover { background: #dfe9e3; }
+  aside li a[aria-current] { background: var(--main); color: #fff; }
+  aside li.done a::after { content: "완료"; font-size: 13px; font-weight: bold; }
+  #wipe { margin-top: 18px; font-size: 14px; padding: 5px 12px; }
+
+  main { max-width: 1180px; padding: 48px 48px 100px; }
+  main > p, .text { max-width: 760px; }
+  h1 { margin: 0 0 12px; font-size: 40px; line-height: 1.3; }
+  h2 { margin: 0 0 10px; font-size: 30px; line-height: 1.35; }
+  h3 { margin: 26px 0 6px; font-size: 20px; }
+  section { padding-top: 40px; margin-top: 64px; border-top: 3px solid var(--main); }
+  .text ul, .text ol { padding-left: 26px; }
+  .text li { margin: 5px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 17px; }
+  th, td { padding: 9px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--pale); }
+  .note { margin: 16px 0; padding: 12px 18px; background: #fdf3d8; border-radius: 8px; }
+
+  .lab { display: grid; grid-template-columns: 1fr 1fr; margin-top: 24px; border: 1px solid var(--code); border-radius: 10px; overflow: hidden; }
+  .lab > div { min-width: 0; display: flex; flex-direction: column; }
+  .bar { display: flex; justify-content: space-between; gap: 10px; padding: 7px 14px; font-size: 15px; background: #dce6e0; }
+  .bar span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .left .bar { background: #14201b; color: #dbe7e1; }
+  textarea.code { flex: 1; width: 100%; min-height: 300px; padding: 14px 16px; border: 0; resize: vertical; background: var(--code); color: #eef5f1; font: 17px/1.65 Consolas,"D2Coding",monospace; tab-size: 2; white-space: pre; overflow: auto; }
+  textarea.code:focus-visible { outline-offset: -3px; }
+  iframe { flex: 1; width: 100%; min-height: 300px; border: 0; background: #fff; }
+  .msg { margin: 0; padding: 6px 14px; font-size: 15px; background: #fdf3d8; }
+  .msg:empty { display: none; }
+
+  .mission { margin-top: 18px; padding: 16px 22px 20px; background: var(--pale); border-radius: 10px; }
+  .mission h3 { margin: 0 0 6px; }
+  .mission ul { margin: 0 0 14px; padding: 0; list-style: none; }
+  .mission li { display: flex; gap: 10px; margin: 4px 0; }
+  .mission li::before { content: "○"; color: var(--soft); font-weight: bold; }
+  .mission li.ok::before { content: "✓"; color: var(--main); }
+  .mission li.no::before { content: "✕"; color: var(--bad); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .say { margin: 12px 0 0; font-weight: bold; }
+  .say:empty { display: none; }
+  .say.ok { color: var(--main); }
+  .say.no { color: var(--bad); }
+  pre { margin: 14px 0 0; padding: 14px 16px; overflow-x: auto; background: var(--code); color: #eef5f1; border-radius: 8px; font: 16px/1.65 Consolas,"D2Coding",monospace; }
+  #find { width: 100%; max-width: 420px; padding: 9px 14px; border: 1px solid var(--soft); border-radius: 6px; font: inherit; }
+  .scroll { overflow-x: auto; }
+
+  @media (max-width: 1000px) {
+    .page { grid-template-columns: minmax(0,1fr); }
+    aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    aside ol { display: grid; grid-template-columns: 1fr 1fr; }
+    main { padding: 32px 18px 80px; }
+  }
+  @media (max-width: 720px) { .lab { grid-template-columns: minmax(0,1fr); } h1 { font-size: 32px; } h2 { font-size: 26px; } aside ol { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print { aside, .lab, .buttons, .say, #find { display: none !important; } .page { display: block; } main { padding: 0; } section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <aside>
+    <strong>처음 배우는 HTML</strong>
+    <progress id="bar" value="0" max="1" aria-label="학습 진도"></progress>
+    <p id="count"></p>
+    <nav aria-label="단원 목록"><ol id="toc"></ol></nav>
+    <button type="button" id="wipe">모두 처음으로</button>
+  </aside>
+  <main id="main">
+    <h1>처음 배우는 HTML 자습서</h1>
+    <p>웹 페이지를 만들 때 꼭 알아야 할 태그를 하나씩 배웁니다. 설명을 읽고, 코드를 고치고, 결과를 바로 확인하세요. 컴퓨터를 전공하지 않아도 됩니다.</p>
+    <div class="text">
+      <h3>공부하는 방법</h3>
+      <ol>
+        <li>설명을 읽습니다.</li>
+        <li>검은 칸의 코드를 직접 고칩니다. 오른쪽(작은 화면에서는 아래) 결과가 바로 바뀝니다.</li>
+        <li>"해 보기"를 모두 했으면 <strong>확인하기</strong>를 누릅니다.</li>
+      </ol>
+      <p>틀려도 괜찮습니다. <strong>예제로 되돌리기</strong>를 누르면 언제든 처음 코드로 돌아갑니다. 쓴 코드는 이 브라우저에 저장됩니다.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ---------- 연습용 그림 (파일이 없어도 보이도록 넣어 둔 것) ---------- */
+const svg = s => 'data:image/svg+xml,' + encodeURIComponent(s);
+const PICS = {
+  'profile.png': svg('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#bfd7f5"/><path d="M60 400q0-130 140-130t140 130z" fill="#1d4ed8"/><rect x="170" y="225" width="60" height="70" rx="28" fill="#f2c9a5"/><circle cx="200" cy="165" r="82" fill="#f7d6b5"/><path d="M116 165q-6-100 84-100t84 100q-20-50-60-55-60 5-108 55z" fill="#2b2320"/><circle cx="170" cy="172" r="7" fill="#2b2320"/><circle cx="230" cy="172" r="7" fill="#2b2320"/><path d="M172 203q28 24 56 0" fill="none" stroke="#2b2320" stroke-width="6" stroke-linecap="round"/></svg>'),
+  'busan.png': svg('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="#bfe3f7"/><circle cx="640" cy="100" r="48" fill="#ffd166"/><path d="M0 260l130-90 110 70 90-50 120 70z" fill="#6fa77c"/><rect y="255" width="800" height="160" fill="#2f7fb8"/><g stroke="#e8f1f8" stroke-width="7" fill="none"><path d="M330 235h470M460 235v-110M680 235v-110M330 215q75-20 130-90 110 150 220 0 50 65 120 85"/><path d="M460 235v50M680 235v50"/></g><path d="M0 400q100-30 200 0t200 0 200 0 200 0v100H0z" fill="#f3dfae"/><path d="M130 470v-80" stroke="#7a5236" stroke-width="7"/><path d="M60 400q70-80 140 0z" fill="#e4572e"/></svg>')
+};
+
+/* ---------- 단원 내용. [[ ]] 안의 글자는 코드 모양으로 표시됩니다 ---------- */
+const n = (d, s) => d.querySelectorAll(s).length;
+const filled = (d, s) => [...d.querySelectorAll(s)].filter(e => e.textContent.trim()).length;
+const labeled = (d, s) => { const all = [...d.querySelectorAll(s)]; return all.length > 0 && all.every(e => e.labels && e.labels.length); };
+
+const LESSONS = [
+{ id: 'start', title: '태그란?', text: `
+  <p>HTML은 <strong>웹 페이지의 내용을 적는 언어</strong>입니다. "이건 제목", "이건 문단"처럼 글에 이름표를 붙입니다. 이 이름표가 <strong>태그</strong>입니다.</p>
+  <table>
+    <tr><th>부분</th><th>모양</th><th>뜻</th></tr>
+    <tr><td>여는 태그</td><td>[[<p>]]</td><td>여기부터 문단입니다.</td></tr>
+    <tr><td>내용</td><td>안녕하세요.</td><td>화면에 보이는 글입니다.</td></tr>
+    <tr><td>닫는 태그</td><td>[[</p>]]</td><td>여기까지 문단입니다. 빗금 [[/]]이 있습니다.</td></tr>
+  </table>
+  <p>대부분의 태그는 이렇게 <strong>열고 닫는 한 쌍</strong>입니다. 닫지 않는 태그도 조금 있는데, 나올 때마다 알려 드립니다.</p>`,
+  code: `<p>안녕하세요.</p>`,
+  checks: [['[[<p>]] 문단을 하나 더 만들어 자기 이름을 쓰세요. (문단이 모두 2개)', d => filled(d, 'p') >= 2]],
+  answer: `<p>안녕하세요.</p>\n<p>저는 홍길동입니다.</p>` },
+
+{ id: 'page', title: '문서의 뼈대', text: `
+  <p>모든 HTML 파일은 같은 뼈대로 시작합니다. 외우지 않아도 되지만, 각 줄이 하는 일은 알아야 합니다.</p>
+  <table>
+    <tr><th>코드</th><th>하는 일</th></tr>
+    <tr><td>[[<!DOCTYPE html>]]</td><td>"이 문서는 HTML입니다"라고 알립니다. 맨 첫 줄에 씁니다.</td></tr>
+    <tr><td>[[<html lang="ko">]]</td><td>문서 전체를 감쌉니다. [[ko]]는 한국어라는 뜻입니다.</td></tr>
+    <tr><td>[[<head>]]</td><td>문서의 정보를 적는 곳입니다. 화면에는 나오지 않습니다.</td></tr>
+    <tr><td>[[<meta charset="UTF-8">]]</td><td>한글이 깨지지 않게 합니다. 닫는 태그가 없습니다.</td></tr>
+    <tr><td>[[<title>]]</td><td>브라우저 탭에 나오는 제목입니다.</td></tr>
+    <tr><td>[[<body>]]</td><td><strong>화면에 보이는 모든 내용</strong>을 적는 곳입니다.</td></tr>
+  </table>
+  <p>[[lang="ko"]]처럼 여는 태그 안에 적는 추가 정보를 <strong>속성</strong>이라고 합니다. <strong>이름="값"</strong> 모양으로 씁니다.</p>`,
+  code: `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>연습</title>
+</head>
+<body>
+  <p>여기가 화면에 보입니다.</p>
+</body>
+</html>`,
+  checks: [
+    ['[[<title>]]의 "연습"을 다른 제목으로 바꾸세요. 결과 화면 위의 탭 제목이 바뀝니다.', d => d.title.trim() && d.title.trim() !== '연습'],
+    ['[[<body>]] 안에 문단을 하나 더 쓰세요.', d => filled(d, 'body p') >= 2]],
+  answer: `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>나의 첫 페이지</title>
+</head>
+<body>
+  <p>여기가 화면에 보입니다.</p>
+  <p>문단을 하나 더 썼습니다.</p>
+</body>
+</html>`, after: '다음 단원부터는 [[<body>]] 안에 들어갈 코드만 연습합니다.' },
+
+{ id: 'heading', title: '제목 h1~h6', text: `
+  <p>[[<h1>]]부터 [[<h6>]]까지 있고, <strong>숫자가 작을수록 큰 제목</strong>입니다. h는 heading(제목)의 첫 글자입니다.</p>
+  <ul>
+    <li>[[<h1>]]은 책 제목입니다. 보통 한 페이지에 하나만 씁니다.</li>
+    <li>[[<h2>]]는 장 제목, [[<h3>]]은 그 안의 작은 제목입니다.</li>
+    <li>글자를 크게 하려고 쓰지 않습니다. <strong>제목일 때만</strong> 씁니다.</li>
+  </ul>`,
+  code: `<h1>나의 하루</h1>\n\n<h2>아침</h2>\n<p>일곱 시에 일어납니다.</p>`,
+  checks: [
+    ['[[<h2>]] 제목 "저녁"을 추가하세요.', d => filled(d, 'h2') >= 2],
+    ['그 아래에 [[<h3>]] 제목을 하나 쓰세요. 예: 저녁 운동', d => filled(d, 'h3') >= 1],
+    ['[[<h1>]]은 하나만 두세요.', d => n(d, 'h1') === 1]],
+  answer: `<h1>나의 하루</h1>\n\n<h2>아침</h2>\n<p>일곱 시에 일어납니다.</p>\n\n<h2>저녁</h2>\n<h3>저녁 운동</h3>\n<p>공원을 걷습니다.</p>` },
+
+{ id: 'text', title: '문단과 줄바꿈', text: `
+  <table>
+    <tr><th>태그</th><th>하는 일</th><th>닫는 태그</th></tr>
+    <tr><td>[[<p>]]</td><td>문단을 만듭니다. 위아래에 여백이 생깁니다.</td><td>있음</td></tr>
+    <tr><td>[[<br>]]</td><td>문단 안에서 줄만 바꿉니다.</td><td>없음</td></tr>
+    <tr><td>[[<hr>]]</td><td>가로줄을 그어 내용을 나눕니다.</td><td>없음</td></tr>
+  </table>
+  <p class="note"><strong>꼭 기억하세요.</strong> 코드에서 Enter를 쳐도 화면에서는 줄이 바뀌지 않습니다. 빈칸을 여러 번 넣어도 한 칸으로 보입니다. 줄을 바꾸려면 태그를 써야 합니다.</p>`,
+  code: `<p>봄에는 꽃이 피고
+여름에는 비가 옵니다.</p>`,
+  checks: [
+    ['"피고" 뒤에 [[<br>]]을 넣어 줄을 바꾸세요.', d => n(d, 'p br') >= 1],
+    ['문단 아래에 [[<hr>]]로 가로줄을 그으세요.', d => n(d, 'hr') >= 1],
+    ['가로줄 아래에 문단을 하나 더 쓰세요.', d => n(d, 'hr ~ p') >= 1]],
+  answer: `<p>봄에는 꽃이 피고<br>\n여름에는 비가 옵니다.</p>\n<hr>\n<p>가을에는 단풍이 듭니다.</p>` },
+
+{ id: 'strong', title: '중요한 글자', text: `
+  <table>
+    <tr><th>태그</th><th>뜻</th><th>보이는 모양</th></tr>
+    <tr><td>[[<strong>]]</td><td>중요한 내용</td><td><strong>굵은 글자</strong></td></tr>
+    <tr><td>[[<em>]]</td><td>말할 때 힘주는 부분</td><td>기울어진 글자</td></tr>
+  </table>
+  <p>문단 전체가 아니라 <strong>문장 속 일부 글자</strong>를 감쌉니다. 너무 많이 쓰면 무엇이 중요한지 알 수 없습니다.</p>`,
+  code: `<p>내일 준비물은 <strong>신분증</strong>입니다.</p>\n<p>시험은 9시에 시작합니다.</p>`,
+  checks: [
+    ['"9시"를 [[<strong>]]으로 감싸세요.', d => [...d.querySelectorAll('strong')].some(e => e.textContent.trim() === '9시')],
+    ['문단을 하나 더 쓰고, 그 안의 한 단어를 [[<em>]]으로 감싸세요.', d => filled(d, 'p') >= 3 && filled(d, 'p em') >= 1]],
+  answer: `<p>내일 준비물은 <strong>신분증</strong>입니다.</p>\n<p>시험은 <strong>9시</strong>에 시작합니다.</p>\n<p>늦으면 <em>절대</em> 들어갈 수 없습니다.</p>` },
+
+{ id: 'list', title: '목록', text: `
+  <table>
+    <tr><th>태그</th><th>하는 일</th><th>예</th></tr>
+    <tr><td>[[<ul>]]</td><td>순서가 <strong>없는</strong> 목록 (점)</td><td>장보기 목록</td></tr>
+    <tr><td>[[<ol>]]</td><td>순서가 <strong>있는</strong> 목록 (숫자)</td><td>요리 순서</td></tr>
+    <tr><td>[[<li>]]</td><td>목록의 항목 하나</td><td>우유</td></tr>
+  </table>
+  <p>[[<ul>]]이나 [[<ol>]]이 바깥 상자이고, 항목마다 [[<li>]]로 감쌉니다. 숫자는 자동으로 붙으니 직접 쓰지 않습니다.</p>`,
+  code: `<h2>장보기</h2>\n<ul>\n  <li>우유</li>\n  <li>달걀</li>\n</ul>`,
+  checks: [
+    ['[[<ul>]] 목록에 항목을 하나 더 넣으세요. (3개 이상)', d => filled(d, 'ul > li') >= 3],
+    ['[[<ol>]]로 순서가 있는 목록을 만들고, 항목을 3개 쓰세요.', d => filled(d, 'ol > li') >= 3]],
+  answer: `<h2>장보기</h2>\n<ul>\n  <li>우유</li>\n  <li>달걀</li>\n  <li>빵</li>\n</ul>\n\n<h2>라면 끓이기</h2>\n<ol>\n  <li>물을 끓입니다.</li>\n  <li>면과 스프를 넣습니다.</li>\n  <li>4분 기다립니다.</li>\n</ol>` },
+
+{ id: 'link', title: '링크 a', text: `
+  <p>[[<a>]]는 누르면 다른 곳으로 이동하는 글자를 만듭니다. 이동할 주소는 [[href]] 속성에 적습니다.</p>
+  <table>
+    <tr><th>이동할 곳</th><th>쓰는 방법</th></tr>
+    <tr><td>다른 사이트</td><td>[[href="https://www.naver.com"]]</td></tr>
+    <tr><td>같은 폴더의 다른 파일</td><td>[[href="menu.html"]]</td></tr>
+    <tr><td>이메일 보내기</td><td>[[href="mailto:hong@example.com"]]</td></tr>
+  </table>
+  <p>[[target="_blank"]]를 함께 쓰면 새 탭에서 열립니다. 다른 사이트 주소는 [[https://]]까지 모두 써야 합니다.</p>`,
+  code: `<p>\n  <a href="https://www.naver.com">네이버</a>\n</p>`,
+  checks: [
+    ['링크를 하나 더 만드세요. 주소는 [[https://]]로 시작해야 합니다.', d => [...d.querySelectorAll('a')].filter(a => /^https:\/\/\S+\.\S+/.test(a.getAttribute('href') || '') && a.textContent.trim()).length >= 2],
+    ['링크 하나를 새 탭에서 열리게 하세요. [[target="_blank"]]', d => n(d, 'a[href][target="_blank"]') >= 1]],
+  answer: `<p>\n  <a href="https://www.naver.com">네이버</a>\n</p>\n<p>\n  <a href="https://ko.wikipedia.org" target="_blank">위키백과</a>\n</p>`,
+  after: '이 자습서의 결과 화면에서는 모든 사이트 링크가 새 탭으로 열립니다.' },
+
+{ id: 'image', title: '이미지 img', text: `
+  <p>[[<img>]]는 그림을 보여 줍니다. <strong>닫는 태그가 없습니다.</strong></p>
+  <table>
+    <tr><th>속성</th><th>뜻</th></tr>
+    <tr><td>[[src]]</td><td>그림 파일의 이름이나 주소입니다. 꼭 써야 합니다.</td></tr>
+    <tr><td>[[alt]]</td><td>그림을 설명하는 글입니다. 그림이 안 나올 때 대신 보이고, 화면을 읽어 주는 프로그램이 읽습니다.</td></tr>
+    <tr><td>[[width]]</td><td>너비입니다. 숫자만 쓰면 높이는 비율에 맞게 정해집니다.</td></tr>
+  </table>
+  <p>연습용 그림 [[profile.png]]와 [[busan.png]]를 이 자습서 안에 넣어 두었습니다. 실제로 만들 때는 그림 파일을 HTML 파일과 같은 폴더에 두세요.</p>`,
+  code: `<img src="profile.png" alt="웃는 사람 그림" width="150">`,
+  checks: [
+    ['[[busan.png]] 그림을 하나 더 넣으세요.', d => n(d, 'img[src="busan.png"]') >= 1],
+    ['새 그림에 [[alt]] 설명을 쓰세요.', d => [...d.querySelectorAll('img[src="busan.png"]')].some(i => (i.getAttribute('alt') || '').trim())],
+    ['새 그림의 너비를 [[300]]으로 하세요.', d => n(d, 'img[src="busan.png"][width="300"]') >= 1]],
+  answer: `<img src="profile.png" alt="웃는 사람 그림" width="150">\n<img src="busan.png" alt="다리가 보이는 바다 그림" width="300">` },
+
+{ id: 'table', title: '표', text: `
+  <p>표는 <strong>한 줄씩</strong> 만듭니다. 줄을 만들고 그 안에 칸을 넣습니다.</p>
+  <table>
+    <tr><th>태그</th><th>하는 일</th><th>원래 말</th></tr>
+    <tr><td>[[<table>]]</td><td>표 전체</td><td>table</td></tr>
+    <tr><td>[[<tr>]]</td><td>가로 한 줄</td><td>table row</td></tr>
+    <tr><td>[[<th>]]</td><td>제목 칸 (굵고 가운데 정렬)</td><td>table header</td></tr>
+    <tr><td>[[<td>]]</td><td>내용 칸</td><td>table data</td></tr>
+  </table>
+  <p>모든 줄의 칸 수를 똑같이 맞춰야 표가 반듯합니다. 예제의 [[border="1"]]은 선이 보이게 하는 연습용 속성입니다. 실제로는 나중에 배울 CSS로 선을 그립니다.</p>`,
+  code: `<table border="1">
+  <tr>
+    <th>메뉴</th>
+    <th>가격</th>
+  </tr>
+  <tr>
+    <td>커피</td>
+    <td>3,000원</td>
+  </tr>
+</table>`,
+  checks: [
+    ['메뉴를 두 줄 더 넣으세요. (제목 줄까지 모두 4줄 이상)', d => n(d, 'tr') >= 4],
+    ['모든 줄의 칸 수를 똑같이 맞추세요.', d => { const c = [...d.querySelectorAll('tr')].map(r => r.cells.length); return c.length > 1 && c[0] > 0 && c.every(x => x === c[0]); }]],
+  answer: `<table border="1">
+  <tr>
+    <th>메뉴</th>
+    <th>가격</th>
+  </tr>
+  <tr>
+    <td>커피</td>
+    <td>3,000원</td>
+  </tr>
+  <tr>
+    <td>홍차</td>
+    <td>3,500원</td>
+  </tr>
+  <tr>
+    <td>주스</td>
+    <td>4,000원</td>
+  </tr>
+</table>` },
+
+{ id: 'form', title: '입력 양식', text: `
+  <p>로그인이나 회원가입처럼 <strong>사용자에게 내용을 입력받는 곳</strong>을 만듭니다.</p>
+  <table>
+    <tr><th>태그</th><th>하는 일</th></tr>
+    <tr><td>[[<form>]]</td><td>입력 칸과 버튼을 모두 감쌉니다.</td></tr>
+    <tr><td>[[<label>]]</td><td>입력 칸의 이름입니다.</td></tr>
+    <tr><td>[[<input>]]</td><td>입력 칸입니다. 닫는 태그가 없습니다.</td></tr>
+    <tr><td>[[<button>]]</td><td>누르는 버튼입니다.</td></tr>
+  </table>
+  <p>[[<input>]]은 [[type]]에 따라 모양이 바뀝니다. [[text]]는 글자, [[password]]는 가려지는 글자, [[email]]은 이메일입니다.</p>
+  <p class="note">[[<label>]]의 [[for]]와 [[<input>]]의 [[id]]를 <strong>똑같이</strong> 쓰면 둘이 연결됩니다. 연결되면 이름을 눌러도 입력 칸이 선택됩니다. [[name]]은 서버로 보낼 때 쓰는 이름입니다.</p>
+  <p>[[required]]를 넣으면 비워 둔 채 제출할 수 없습니다.</p>`,
+  code: `<form>
+  <p>
+    <label for="userid">아이디</label>
+    <input type="text" id="userid" name="userid" required>
+  </p>
+  <button type="submit">보내기</button>
+</form>`,
+  checks: [
+    ['비밀번호 칸을 만드세요. [[type="password"]]', d => n(d, 'form input[type="password"]') >= 1],
+    ['이메일 칸을 만드세요. [[type="email"]]', d => n(d, 'form input[type="email"]') >= 1],
+    ['모든 입력 칸에 [[<label>]]을 연결하세요. ([[for]]와 [[id]]를 똑같이)', d => n(d, 'input') >= 2 && labeled(d, 'input')]],
+  answer: `<form>
+  <p>
+    <label for="userid">아이디</label>
+    <input type="text" id="userid" name="userid" required>
+  </p>
+  <p>
+    <label for="userpw">비밀번호</label>
+    <input type="password" id="userpw" name="userpw" required>
+  </p>
+  <p>
+    <label for="email">이메일</label>
+    <input type="email" id="email" name="email">
+  </p>
+  <button type="submit">보내기</button>
+</form>`, after: '아이디를 비우고 "보내기"를 눌러 보세요. 입력하라는 안내가 나옵니다. 여기에 쓴 내용은 어디로도 전송되지 않습니다.' },
+
+{ id: 'choice', title: '고르는 양식', text: `
+  <table>
+    <tr><th>코드</th><th>하는 일</th></tr>
+    <tr><td>[[<input type="radio">]]</td><td>여러 개 중 <strong>하나만</strong> 고릅니다. [[name]]이 같아야 한 묶음이 됩니다.</td></tr>
+    <tr><td>[[<input type="checkbox">]]</td><td><strong>여러 개</strong>를 고를 수 있습니다.</td></tr>
+    <tr><td>[[<select>]], [[<option>]]</td><td>눌러서 펼치는 목록과 그 안의 항목입니다.</td></tr>
+    <tr><td>[[<textarea>]]</td><td>여러 줄을 쓰는 칸입니다. <strong>닫는 태그가 꼭 필요합니다.</strong></td></tr>
+  </table>
+  <p>[[value]]는 그 항목을 골랐을 때 보내지는 값입니다.</p>`,
+  code: `<form>
+  <p>
+    <input type="radio" id="tea" name="drink" value="tea">
+    <label for="tea">차</label>
+    <input type="radio" id="coffee" name="drink" value="coffee">
+    <label for="coffee">커피</label>
+  </p>
+</form>`,
+  checks: [
+    ['체크박스를 2개 만들고 [[<label>]]을 연결하세요.', d => n(d, 'input[type="checkbox"]') >= 2 && labeled(d, 'input[type="checkbox"]')],
+    ['[[<select>]]를 만들고 [[<option>]]을 3개 넣으세요.', d => n(d, 'select option') >= 3],
+    ['[[<textarea>]]를 하나 만드세요.', d => n(d, 'textarea') >= 1],
+    ['라디오 버튼은 [[name]]을 같게 두세요.', d => { const r = [...d.querySelectorAll('input[type="radio"]')].map(e => e.name); return r.length >= 2 && r[0] && r.every(x => x === r[0]); }]],
+  answer: `<form>
+  <p>
+    <input type="radio" id="tea" name="drink" value="tea">
+    <label for="tea">차</label>
+    <input type="radio" id="coffee" name="drink" value="coffee">
+    <label for="coffee">커피</label>
+  </p>
+  <p>
+    <input type="checkbox" id="milk" name="add" value="milk">
+    <label for="milk">우유</label>
+    <input type="checkbox" id="sugar" name="add" value="sugar">
+    <label for="sugar">설탕</label>
+  </p>
+  <p>
+    <label for="size">크기</label>
+    <select id="size" name="size">
+      <option value="s">작은 컵</option>
+      <option value="m">보통 컵</option>
+      <option value="l">큰 컵</option>
+    </select>
+  </p>
+  <p>
+    <label for="memo">부탁할 말</label><br>
+    <textarea id="memo" name="memo"></textarea>
+  </p>
+</form>` },
+
+{ id: 'div', title: '묶기 div, span', boxes: 'div,span', text: `
+  <table>
+    <tr><th>태그</th><th>묶는 것</th><th>차지하는 자리</th></tr>
+    <tr><td>[[<div>]]</td><td>여러 태그</td><td>가로 한 줄 전체</td></tr>
+    <tr><td>[[<span>]]</td><td>문장 속 글자 몇 개</td><td>글자만큼만</td></tr>
+  </table>
+  <p>둘 다 <strong>눈에 보이지 않는 상자</strong>입니다. 묶어 두면 코드를 읽기 쉽고, 나중에 CSS를 배울 때 묶음째 꾸밀 수 있습니다.</p>
+  <p>결과 화면 위의 <strong>상자 보기</strong>를 누르면 숨은 상자가 점선으로 보입니다.</p>`,
+  code: `<div>
+  <h2>커피</h2>
+  <p>가격은 3,000원입니다.</p>
+</div>`,
+  checks: [
+    ['[[<div>]]를 하나 더 만들고, 그 안에 [[<h2>]]와 [[<p>]]를 넣으세요.', d => [...d.querySelectorAll('div')].filter(e => e.querySelector(':scope > h2') && e.querySelector(':scope > p')).length >= 2],
+    ['문단 속 "3,000원"을 [[<span>]]으로 감싸세요.', d => [...d.querySelectorAll('p span')].some(e => e.textContent.trim() === '3,000원')]],
+  answer: `<div>
+  <h2>커피</h2>
+  <p>가격은 <span>3,000원</span>입니다.</p>
+</div>
+<div>
+  <h2>홍차</h2>
+  <p>가격은 <span>3,500원</span>입니다.</p>
+</div>` },
+
+{ id: 'area', title: '페이지 구역', boxes: 'header,nav,main,section,footer', text: `
+  <p>[[<div>]]처럼 묶는 태그이지만, <strong>무엇을 묶었는지 이름에 뜻이 있습니다.</strong></p>
+  <table>
+    <tr><th>태그</th><th>뜻</th></tr>
+    <tr><td>[[<header>]]</td><td>머리 부분 (사이트 이름, 로고)</td></tr>
+    <tr><td>[[<nav>]]</td><td>메뉴 링크 묶음</td></tr>
+    <tr><td>[[<main>]]</td><td>페이지의 중심 내용. 한 페이지에 하나만 씁니다.</td></tr>
+    <tr><td>[[<section>]]</td><td>제목이 있는 한 주제의 구역</td></tr>
+    <tr><td>[[<footer>]]</td><td>맨 아래 정보 (연락처, 저작권)</td></tr>
+  </table>
+  <p>맞는 이름이 있으면 이 태그를 쓰고, 없으면 [[<div>]]를 씁니다. 화면 모양은 거의 바뀌지 않으니 <strong>상자 보기</strong>로 확인하세요.</p>`,
+  code: `<header>
+  <h1>우리 동네 카페</h1>
+</header>
+
+<main>
+  <p>어서 오세요.</p>
+</main>`,
+  checks: [
+    ['[[<nav>]]를 만들고 그 안에 링크를 2개 넣으세요.', d => n(d, 'nav a[href]') >= 2],
+    ['[[<main>]] 안에 [[<section>]]을 만들고 [[<h2>]] 제목을 넣으세요.', d => filled(d, 'main section h2') >= 1],
+    ['맨 아래에 [[<footer>]]를 만들고 글을 쓰세요.', d => filled(d, 'footer') >= 1],
+    ['[[<main>]]은 하나만 두세요.', d => n(d, 'main') === 1]],
+  answer: `<header>
+  <h1>우리 동네 카페</h1>
+  <nav>
+    <a href="menu.html">메뉴</a>
+    <a href="map.html">오시는 길</a>
+  </nav>
+</header>
+
+<main>
+  <p>어서 오세요.</p>
+  <section>
+    <h2>영업시간</h2>
+    <p>매일 9시부터 20시까지</p>
+  </section>
+</main>
+
+<footer>
+  <p>문의: cafe@example.com</p>
+</footer>` },
+
+{ id: 'final', title: '종합: 내 페이지', save: true, text: `
+  <p>지금까지 배운 태그로 <strong>나를 소개하는 페이지</strong>를 만듭니다. 막히면 앞 단원으로 돌아가 코드를 다시 보세요.</p>
+  <p>예제에 있는 [[<!-- -->]]는 <strong>주석</strong>입니다. 화면에 나오지 않는 메모입니다.</p>
+  <p>다 만들면 <strong>내 파일로 저장</strong>을 누르세요. HTML 파일이 내려받아지고, 두 번 누르면 브라우저에서 열립니다.</p>`,
+  code: `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>내 소개</title>
+</head>
+<body>
+
+  <!-- 여기에 작성하세요 -->
+
+</body>
+</html>`,
+  checks: [
+    ['[[<h1>]]으로 페이지 제목을 쓰세요.', d => n(d, 'h1') === 1 && filled(d, 'h1') === 1],
+    ['[[<p>]]로 자기소개를 쓰고, 중요한 단어를 [[<strong>]]으로 감싸세요.', d => filled(d, 'p strong') >= 1],
+    ['[[<h2>]] 제목을 2개 이상 쓰세요. 예: 취미, 하루 일과', d => filled(d, 'h2') >= 2],
+    ['항목이 3개 이상인 목록을 만드세요.', d => [...d.querySelectorAll('ul,ol')].some(l => l.querySelectorAll(':scope > li').length >= 3)],
+    ['2줄 이상인 표를 만드세요.', d => [...d.querySelectorAll('table')].some(t => t.rows.length >= 2)],
+    ['좋아하는 사이트 링크를 넣으세요.', d => [...d.querySelectorAll('a')].some(a => /^https?:\/\//.test(a.getAttribute('href') || '') && a.textContent.trim())]],
+  answer: `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>홍길동 소개</title>
+</head>
+<body>
+
+  <h1>홍길동을 소개합니다</h1>
+  <p>저는 부산에 살고, <strong>웹 개발</strong>을 배우고 있습니다.</p>
+
+  <h2>취미</h2>
+  <ul>
+    <li>독서</li>
+    <li>수영</li>
+    <li>여행</li>
+  </ul>
+
+  <h2>하루 일과</h2>
+  <table border="1">
+    <tr>
+      <th>시간</th>
+      <th>하는 일</th>
+    </tr>
+    <tr>
+      <td>오전</td>
+      <td>HTML 수업</td>
+    </tr>
+    <tr>
+      <td>오후</td>
+      <td>실습</td>
+    </tr>
+  </table>
+
+  <h2>좋아하는 사이트</h2>
+  <p><a href="https://ko.wikipedia.org">위키백과</a></p>
+
+</body>
+</html>`, after: '저장한 페이지에 그림을 넣으려면, 그림 파일을 HTML 파일과 같은 폴더에 두고 <img src="파일 이름">을 쓰세요.' }
+];
+
+/* 태그 | 원래 말 | 하는 일 | 닫는 태그 | 단원 */
+const TAGS = `html|HyperText Markup Language|문서 전체를 감쌉니다|O|page
+head|head (머리)|문서의 정보를 적습니다|O|page
+meta|metadata|글자 방식 같은 정보를 적습니다|X|page
+title|title|브라우저 탭 제목입니다|O|page
+body|body (몸)|화면에 보이는 내용을 적습니다|O|page
+h1 ~ h6|heading|제목입니다. 숫자가 작을수록 큽니다|O|heading
+p|paragraph|문단입니다|O|text
+br|break|줄을 바꿉니다|X|text
+hr|horizontal rule|가로줄을 긋습니다|X|text
+strong|strong|중요한 글자입니다|O|strong
+em|emphasis|힘주어 말하는 글자입니다|O|strong
+ul|unordered list|순서가 없는 목록입니다|O|list
+ol|ordered list|순서가 있는 목록입니다|O|list
+li|list item|목록의 항목입니다|O|list
+a|anchor|링크입니다. href에 주소를 씁니다|O|link
+img|image|그림입니다. src와 alt를 씁니다|X|image
+table|table|표 전체입니다|O|table
+tr|table row|표의 가로 한 줄입니다|O|table
+th|table header|표의 제목 칸입니다|O|table
+td|table data|표의 내용 칸입니다|O|table
+form|form|입력 양식 전체입니다|O|form
+label|label|입력 칸의 이름입니다|O|form
+input|input|입력 칸입니다. type으로 종류를 정합니다|X|form
+button|button|누르는 버튼입니다|O|form
+select|select|펼쳐서 고르는 목록입니다|O|choice
+option|option|select 안의 항목입니다|O|choice
+textarea|text area|여러 줄을 쓰는 칸입니다|O|choice
+div|division|여러 태그를 묶습니다|O|div
+span|span|문장 속 글자를 묶습니다|O|div
+header|header|머리 부분입니다|O|area
+nav|navigation|메뉴 링크 묶음입니다|O|area
+main|main|중심 내용입니다. 하나만 씁니다|O|area
+section|section|제목이 있는 한 주제의 구역입니다|O|area
+footer|footer|맨 아래 정보입니다|O|area`.split('\n').map(r => r.split('|'));
+
+/* ---------- 도구 ---------- */
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const rich = s => s.replace(/\[\[([\s\S]*?)\]\]/g, (_, c) => '<code>' + esc(c) + '</code>');
+const KEY = 'html-tutorial-v1';
+let saved = { code: {}, done: {} };
+try { saved = Object.assign(saved, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+
+/* 결과 화면 안에서 링크와 제출을 안전하게 처리하는 코드 */
+const HELPER = '<script>' +
+  'addEventListener("submit",function(e){e.preventDefault();parent.postMessage("submit","*")});' +
+  'addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");' +
+  'if(h[0]==="#"){e.preventDefault();var t=document.getElementById(h.slice(1));t?t.scrollIntoView():scrollTo(0,0)}' +
+  'else if(!/^(https?:|mailto:)/i.test(h)){e.preventDefault();parent.postMessage("file","*")}});' +
+  '<\/script><base target="_blank">';
+
+const VOID = 'area base br col embed hr img input link meta source track wbr'.split(' ');
+
+/* 닫는 태그, 순서, 오타를 찾아 쉬운 말로 알려 줍니다 */
+function findMistake(code) {
+  const src = code.replace(/<!--[\s\S]*?-->/g, '').replace(/<!doctype[^>]*>/i, '');
+  if (src.includes('<!--')) return '주석을 닫지 않았습니다. 메모 끝에 --> 를 쓰세요.';
+  const re = /<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^'"<>])*)>/g;
+  if (/<\/?[a-zA-Z]/.test(src.replace(re, ''))) return '태그의 > 나 따옴표가 빠진 곳이 있습니다. < 로 시작한 곳을 살펴보세요.';
+  const open = [];
+  let m;
+  while ((m = re.exec(src))) {
+    const name = m[2].toLowerCase();
+    if (document.createElement(name) instanceof HTMLUnknownElement) return `<${name}>은(는) 없는 태그입니다. 철자를 확인하세요.`;
+    if (VOID.includes(name)) { if (m[1]) return `<${name}>은(는) 닫는 태그가 없습니다. </${name}>을(를) 지우세요.`; continue; }
+    if (!m[1]) { open.push(name); continue; }
+    if (!open.length) return `</${name}>이(가) 있는데 여는 <${name}>이(가) 없습니다.`;
+    const last = open.pop();
+    if (last !== name) return open.includes(name) || last
+      ? `<${last}>을(를) 닫아야 할 곳에 </${name}>이(가) 있습니다. </${last}>이(가) 빠졌거나 순서가 바뀌지 않았는지 보세요.` : '';
+  }
+  if (open.length) return `<${open[open.length - 1]}>을(를) 닫지 않았습니다. </${open[open.length - 1]}>을(를) 쓰세요.`;
+  return '';
+}
+
+/* ---------- 화면 만들기 ---------- */
+const main = document.getElementById('main');
+const toc = document.getElementById('toc');
+const frames = new Map();
+
+function addToc(id, label) {
+  const li = document.createElement('li');
+  li.innerHTML = `<a href="#${id}">${label}</a>`;
+  toc.append(li);
+  return li;
+}
+
+LESSONS.forEach((L, i) => {
+  L.li = addToc(L.id, `${i + 1}. ${L.title}`);
+  const s = document.createElement('section');
+  s.id = L.id;
+  s.innerHTML = `
+    <h2>${i + 1}. ${L.title}</h2>
+    <div class="text">${rich(L.text)}</div>
+    <div class="lab">
+      <div class="left">
+        <div class="bar"><span>코드 입력</span><span>여기를 고치세요</span></div>
+        <textarea class="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${L.title} 코드 입력"></textarea>
+      </div>
+      <div>
+        <div class="bar"><span>결과 화면</span>${L.boxes ? '<label><input type="checkbox" class="boxes"> 상자 보기</label>' : ''}<span class="tab"></span></div>
+        <iframe title="${L.title} 결과 화면" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+        <p class="msg" role="status"></p>
+      </div>
+    </div>
+    <div class="mission">
+      <h3>해 보기</h3>
+      <ul>${L.checks.map(c => `<li><span>${rich(c[0])}</span></li>`).join('')}</ul>
+      <div class="buttons">
+        <button type="button" class="go check">확인하기</button>
+        ${L.save ? '<button type="button" class="save">내 파일로 저장</button>' : ''}
+        <button type="button" class="reset">예제로 되돌리기</button>
+        <button type="button" class="show" aria-expanded="false">정답 보기</button>
+      </div>
+      <p class="say" role="status"></p>
+      <pre hidden></pre>
+    </div>
+    ${L.after ? `<p class="note text"></p>` : ''}`;
+  main.append(s);
+
+  const q = c => s.querySelector(c);
+  const ta = q('textarea.code'), frame = q('iframe'), say = q('.say'), msg = q('.msg'), items = [...s.querySelectorAll('.mission li')];
+  if (L.after) s.lastElementChild.innerHTML = L.after.includes('[[') ? rich(L.after) : esc(L.after);
+  q('pre').textContent = L.answer;
+  ta.value = saved.code[L.id] ?? L.code;
+  frames.set(frame, msg);
+
+  function draw() {
+    const code = ta.value.replace(/(src\s*=\s*["']?)(profile\.png|busan\.png)/gi, (_, a, f) => a + PICS[f.toLowerCase()]);
+    const on = q('.boxes') && q('.boxes').checked;
+    const style = on ? `<style>:is(${L.boxes}){outline:2px dashed #0b6b57;outline-offset:2px}:is(${L.boxes}):not(span){margin:12px 6px;padding:4px}</style>` : '';
+    frame.srcdoc = '<!DOCTYPE html>' + HELPER + style + code;
+    const t = new DOMParser().parseFromString(ta.value, 'text/html').title.trim();
+    q('.tab').textContent = t ? '탭 제목: ' + t : '';
+    msg.textContent = '';
+  }
+  function clearMarks() { items.forEach(x => x.className = ''); say.textContent = ''; }
+
+  let timer;
+  ta.addEventListener('input', () => {
+    clearMarks(); saved.code[L.id] = ta.value; store();
+    clearTimeout(timer); timer = setTimeout(draw, 250);
+  });
+  // Tab 키: 두 칸 들여쓰기 (Esc를 누른 뒤에는 다음 버튼으로 이동)
+  let leave = false;
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { leave = true; return; }
+    if (e.key === 'Tab' && !e.shiftKey && !leave) {
+      e.preventDefault();
+      ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end');
+      ta.dispatchEvent(new Event('input'));
+    }
+    leave = false;
+  });
+  if (q('.boxes')) q('.boxes').addEventListener('change', draw);
+
+  q('.check').addEventListener('click', () => {
+    const doc = new DOMParser().parseFromString(ta.value, 'text/html');
+    let left = 0;
+    L.checks.forEach((c, k) => { const ok = !!c[1](doc); if (!ok) left++; items[k].className = ok ? 'ok' : 'no'; });
+    const bad = findMistake(ta.value);
+    say.className = 'say ' + (left || bad ? 'no' : 'ok');
+    say.textContent = bad ? '코드를 확인하세요. ' + bad : left ? `${left}개가 남았습니다. ✕ 표시를 다시 보세요.` : '모두 맞았습니다. 다음 단원으로 가세요.';
+    if (!left && !bad) { saved.done[L.id] = 1; store(); progress(); }
+  });
+  q('.reset').addEventListener('click', () => { ta.value = L.code; delete saved.code[L.id]; store(); clearMarks(); draw(); });
+  q('.show').addEventListener('click', e => {
+    const p = q('pre'); p.hidden = !p.hidden;
+    e.target.textContent = p.hidden ? '정답 보기' : '정답 숨기기';
+    e.target.setAttribute('aria-expanded', !p.hidden);
+  });
+  if (L.save) q('.save').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ta.value], { type: 'text/html;charset=utf-8' }));
+    a.download = 'my-page.html'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  draw();
+});
+
+addEventListener('message', e => {
+  for (const [f, msg] of frames) if (e.source === f.contentWindow)
+    msg.textContent = e.data === 'submit' ? '제출되었습니다. (연습이라 실제로 전송되지는 않습니다)' : e.data === 'file' ? '파일로 가는 링크입니다. 자습서에서는 이동하지 않습니다.' : '';
+});
+
+/* 태그 정리표 */
+addToc('tags', '태그 정리표');
+const sum = document.createElement('section');
+sum.id = 'tags';
+sum.innerHTML = `<h2>태그 정리표</h2>
+  <p>꼭 알아야 할 태그를 모았습니다. 원래 말을 알면 외우기 쉽습니다. 태그 이름을 누르면 배운 단원으로 갑니다.</p>
+  <input type="search" id="find" placeholder="찾기 (예: 목록, img)" aria-label="태그 찾기">
+  <div class="scroll"><table><thead><tr><th>태그</th><th>원래 말</th><th>하는 일</th><th>닫는 태그</th></tr></thead><tbody>
+  ${TAGS.map(t => `<tr><td><a href="#${t[4]}"><code>${t[0].includes('~') ? '&lt;h1&gt; ~ &lt;h6&gt;' : '&lt;' + t[0] + '&gt;'}</code></a></td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3] === 'O' ? '있음' : '<strong>없음</strong>'}</td></tr>`).join('')}
+  </tbody></table></div><p id="none" hidden>찾는 태그가 없습니다. 다른 말로 찾아보세요.</p>
+  <div class="text"><h3>꼭 지킬 규칙 5가지</h3><ol>
+    <li>연 태그는 닫습니다. 정리표에 "없음"이라고 된 태그만 닫지 않습니다.</li>
+    <li>나중에 연 태그를 먼저 닫습니다.</li>
+    <li>태그 이름은 소문자로 씁니다.</li>
+    <li>속성값은 큰따옴표로 감쌉니다. 예: ${rich('[[width="300"]]')}</li>
+    <li>안쪽 태그는 두 칸 들여 씁니다.</li></ol></div>`;
+main.append(sum);
+document.getElementById('find').addEventListener('input', e => {
+  const w = e.target.value.trim().toLowerCase().replace(/[<>]/g, '');
+  let shown = 0;
+  sum.querySelectorAll('tbody tr').forEach(r => { r.hidden = !r.textContent.toLowerCase().includes(w); if (!r.hidden) shown++; });
+  document.getElementById('none').hidden = shown > 0;
+});
+
+function progress() {
+  const k = LESSONS.filter(L => saved.done[L.id]).length;
+  LESSONS.forEach(L => L.li.className = saved.done[L.id] ? 'done' : '');
+  document.getElementById('bar').max = LESSONS.length;
+  document.getElementById('bar').value = k;
+  document.getElementById('count').textContent = `${LESSONS.length}단원 중 ${k}단원 완료`;
+}
+progress();
+
+document.getElementById('wipe').addEventListener('click', () => {
+  if (!confirm('쓴 코드와 진도를 모두 지우고 처음부터 시작할까요?')) return;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  location.hash = ''; location.reload();
+});
+
+/* 지금 보고 있는 단원 표시 */
+const watch = new IntersectionObserver(list => list.forEach(x => {
+  if (!x.isIntersecting) return;
+  toc.querySelectorAll('a').forEach(a => a.getAttribute('href') === '#' + x.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+}), { rootMargin: '-15% 0px -75% 0px' });
+document.querySelectorAll('main section').forEach(s => watch.observe(s));
+</script>
+</body>
+</html>
