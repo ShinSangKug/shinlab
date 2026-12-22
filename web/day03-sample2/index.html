@@ -143,6 +143,43 @@ footer{display:flex;justify-content:space-between;padding:8px 24px 12px}footer b
 
 .jc.long .dk{font-size:clamp(14px,1.25vw,18px);line-height:1.4;padding:10px 16px}.jc.long .cnl{font-size:16px}.jc.long .cn.bare{min-height:0}
 @media(min-width:861px){.mem .mf.oc.n1 .cell b,.mem .mf.oc.n2 .cell b{font-size:1.15rem}}
+
+/* 9일차: 터미널, 깊은 폴더 목록 */
+.sd p.in.in2{padding-left:64px}
+.drop.tm{left:400px;width:260px}
+.tp{flex:1 1 0;min-height:0;display:flex;flex-direction:column;background:#181818;border-top:1px solid #3c3c3c}
+.ed+.tp{flex:0 0 46%}
+.tpt{display:flex;gap:22px;margin:0;padding:8px 18px 4px;font-size:.85rem;color:#9d9d9d}.tpt b{color:#fff;border-bottom:1px solid #fff;padding-bottom:3px}
+.tpl{flex:1;min-height:0;overflow:auto;margin:0;padding:8px 18px 14px;font:clamp(15px,1.45vw,20px)/1.55 var(--mono);color:#ccc;white-space:pre-wrap;word-break:break-all}
+.tpl .tl{display:block;min-height:1.55em;border-radius:3px}.tpl .tps{font-style:normal;color:#9d9d9d}.tpl b{color:#f9f1a5;font-weight:400}.tpl .cur{display:inline-block;width:.55em;height:1.1em;background:#ccc;vertical-align:text-bottom}
+.tpl .tg{color:#4ec97b}.tpl .tr{color:#f48771}.tpl .td{color:#7f7f7f}.tpl .tc{color:#3fc7e0}.tpl .ty{color:#e5e510}.tpl .tb{color:#fff;font-weight:700}
+.tpl .tl.hot{outline:3px solid var(--hot);outline-offset:2px}
+@media(max-width:860px){.tpl{font-size:12.5px;padding:6px 10px 10px}.tpt{gap:12px;padding:6px 10px 2px;font-size:.7rem}.sd p.in.in2{padding-left:52px}.drop.tm{left:120px;width:200px}.tp{min-height:150px}}
+
+/* 9일차: Vite 빨간 오류 화면 */
+.ovw .vov{flex:1;min-height:0;background:rgba(0,0,0,.66);padding:clamp(10px,2.2vw,30px);overflow:auto;display:flex}
+.ovw .vob{margin:auto;width:100%;max-width:1000px;background:#181818;border-top:8px solid #ff5555;border-radius:6px 6px 8px 8px;padding:clamp(12px,2vw,26px) clamp(14px,2.4vw,32px);box-shadow:0 19px 38px rgba(0,0,0,.3)}
+.ovw pre{margin:0 0 .8em;font:clamp(12px,1.25vw,17px)/1.45 var(--mono);white-space:pre-wrap;word-break:break-all}
+.ovw .vm{color:#ff5555;font-weight:600}.ovw .vm i{color:#cfa4ff;font-style:normal}.ovw .vm u{color:#999;text-decoration:none;font-weight:400}
+.ovw .vf{color:#2dd9da}.ovw .vfr{color:#e2aa53}.ovw .vst{color:#888;font-size:clamp(11px,1vw,14px)}
+.ovw .vtip{margin:0;padding-top:.8em;border-top:1px dotted #999;color:#999;font-size:clamp(11px,1vw,14px)}.ovw .vtip kbd{background:#383838;color:#a6a7ab;border:0;box-shadow:none;font-size:.9em;padding:1px 6px}
+.ovw mark{background:#fff27a;color:#111;border-radius:2px;padding:0 2px}
+@media(max-width:860px){.ovw .vov{min-height:300px}}
+.fol svg.fi{fill:#fff;stroke:#7a8794;stroke-width:1.5}
+
+.jc mark i,.jsv mark i{color:inherit}
+.sd.many.vm{font-size:13.5px;padding-block:6px}.sd.many.vm p,.sd.many.vm p.in{padding-block:0;line-height:1.38}.sd.many.vm .root{padding-block:2px}
+.ovw pre{font-size:clamp(12px,1.12vw,15.5px);margin-bottom:.6em}.ovw .vst{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:861px){.pair.prow .lc{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;align-content:center}.pair.prow .lk{grid-column:1/-1;grid-row:2}.pair.prow .pb{align-content:start;min-width:0}.pair.prow .dk{font-size:clamp(13px,1.2vw,17px);line-height:1.45}}
+
+.sd.many.vm{font-size:15px}.sd.many.vm p,.sd.many.vm p.in{line-height:1.4}
+@media(max-width:860px){.sd.many.vm{font-size:13px}}
+
+@media(max-width:860px){.win.vs.tw .menu{gap:11px;font-size:.78rem;overflow:hidden;white-space:nowrap}.win.vs.tw .menu span{flex:none}
+.win.vs.tw .mid{display:flex;flex-direction:column}.win.vs.tw .bar{display:none}.win.vs.tw.nt .sd{display:none}
+.win.vs.tw .sd{flex:none;width:auto;border-right:0;border-bottom:1px solid #2b2b2b;padding:6px 10px}
+.win.vs.tw .main{flex:none;display:block}.win.vs.tw .tp{display:block;min-height:0}.win.vs.tw .tpl{overflow:visible;max-height:none;font-size:12.5px}
+.drop.tm{left:auto;right:10px;top:32px}}
 </style></head><body><header><b>Web 3일차</b><span id="ch"></span><span id="ct"></span><button type="button" id="tb" aria-expanded="false" aria-controls="toc">목차</button></header><div id="pg"><i></i></div><nav id="toc" hidden><ol><li><button type="button" data-go="0">1. 오늘 만들 것</button></li><li><button type="button" data-go="3">2. 폼이 하는 일</button></li><li><button type="button" data-go="6">3. order.html 만들기</button></li><li><button type="button" data-go="17">4. 폼과 버튼: form, button</button></li><li><button type="button" data-go="22">5. 칸 묶기: fieldset, legend</button></li><li><button type="button" data-go="27">6. 레이블과 입력 칸: label, input</button></li><li><button type="button" data-go="36">7. 칸의 종류: type</button></li><li><button type="button" data-go="44">8. 고르는 칸: select, option</button></li><li><button type="button" data-go="63">9. 하나만 고르기와 체크: radio, checkbox</button></li><li><button type="button" data-go="80">10. 꼭 채워야 하는 칸: required</button></li><li><button type="button" data-go="90">11. 보낸 값은 어디로 갈까: name</button></li><li><button type="button" data-go="94">12. 키보드로 주문하기: Tab</button></li><li><button type="button" data-go="96">13. CSS가 하는 일</button></li><li><button type="button" data-go="102">14. style.css 만들고 연결하기</button></li><li><button type="button" data-go="115">15. 글꼴과 색: body</button></li><li><button type="button" data-go="123">16. 선택자: 누구를 꾸밀지 고르기</button></li><li><button type="button" data-go="138">17. 다른 페이지에도 연결하기</button></li><li><button type="button" data-go="143">18. 클래스와 아이디</button></li><li><button type="button" data-go="162">19. 자주 하는 실수</button></li><li><button type="button" data-go="165">20. 혼자 만들기</button></li></ol></nav><main><section data-c="1. 오늘 만들 것" class="k-web"><div class="say"><h2 tabindex="-1">오전에는 <b>주문 폼</b>을 만들고, 오후에는 <b>CSS</b>로 색을 입힙니다.</h2></div><div class="stage"><figure class="win web"><div class="tab"><span>신몰 - 주문하기</span></div><div class="url">127.0.0.1:5500/order.html</div><iframe title="브라우저 결과" tabindex="-1" sandbox="allow-same-origin" data-doc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;ko&quot;&gt;
 &lt;head&gt;&lt;style&gt;body{font:20px/1.6 &quot;Malgun Gothic&quot;,sans-serif;margin:16px 20px}&lt;/style&gt;
@@ -2816,7 +2853,7 @@ const fit=w=>{const f=w.firstElementChild,a=w.clientWidth,h=w.clientHeight;let W
 const NONE='<p class="none">아직 찍힌 것이 없습니다</p>',setLive=f=>{const l=f.closest('.live').querySelector('.cnl');if(l)l.innerHTML=NONE;f.srcdoc=pic(f.dataset.live).replace('__PICS__',()=>JSON.stringify(PICS))};
 const load=f=>{if(f.dataset.live!==undefined){f.srcdoc||setLive(f);return}const pos=()=>{try{const w=f.contentWindow,d=w.document;if('end' in f.dataset)w.scrollTo(0,1e5);else if(f.dataset.sel){const q=[...d.querySelectorAll(f.dataset.sel)],t='first' in f.dataset?q[0]:q.pop();t&&w.scrollTo(0,t.getBoundingClientRect().top+w.scrollY-Math.max(20,(w.innerHeight-t.offsetHeight)/2))}}catch(e){}};if(!f.srcdoc){f.onload=pos;f.srcdoc=pic(f.dataset.doc)}else pos()};
 const go=(i,focus)=>{n=Math.max(0,Math.min(S.length-1,i));const s=S[n];S.forEach((x,j)=>x.hidden=j!==n);$('ch').textContent=s.dataset.c;$('ct').textContent=(n+1)+' / '+S.length;$('pv').disabled=!n;$('nx').disabled=n===S.length-1;document.querySelector('#pg i').style.width=(n+1)/S.length*100+'%';$('toc').hidden=true;$('tb').setAttribute('aria-expanded',false);scrollTo(0,0);
-s.querySelectorAll('.ed').forEach(o=>{const m=[...o.querySelectorAll('.new,.look,.on,.pick,.see')];if(m.length){const a=m[0].offsetTop,b=m[m.length-1],z=b.offsetTop+b.offsetHeight;o.scrollTop=Math.max(0,a-Math.max(4,(o.clientHeight-(z-a))/2))}});s.querySelectorAll('.fw').forEach(fit);s.querySelectorAll('iframe').forEach(load);if(focus)s.querySelector('h2').focus({preventScroll:true});try{localStorage.setItem(K,n);history.replaceState(null,'','#'+(n+1))}catch(e){}};
+s.querySelectorAll('.ed').forEach(o=>{const m=[...o.querySelectorAll('.new,.look,.on,.pick,.see')];if(m.length){const a=m[0].offsetTop,b=m[m.length-1],z=b.offsetTop+b.offsetHeight;o.scrollTop=Math.max(0,a-Math.max(4,(o.clientHeight-(z-a))/2))}});s.querySelectorAll('.tpl').forEach(o=>{const m=[...o.querySelectorAll('.hot')];if(m.length){const a=m[0].offsetTop-o.offsetTop,b=m[m.length-1],z=b.offsetTop-o.offsetTop+b.offsetHeight;o.scrollTop=Math.max(0,Math.min(a-8,z-o.clientHeight+12))}else o.scrollTop=o.scrollHeight});s.querySelectorAll('.fw').forEach(fit);s.querySelectorAll('iframe').forEach(load);if(focus)s.querySelector('h2').focus({preventScroll:true});try{localStorage.setItem(K,n);history.replaceState(null,'','#'+(n+1))}catch(e){}};
 $('pv').onclick=()=>go(n-1,1);$('nx').onclick=()=>go(n+1,1);$('tb').onclick=()=>{const h=$('toc').hidden=!$('toc').hidden;$('tb').setAttribute('aria-expanded',!h)};document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go,1));
 document.addEventListener('keydown',e=>{if(e.target.closest('textarea,.ed'))return;if(e.key==='ArrowRight')go(n+1,1);if(e.key==='ArrowLeft')go(n-1,1);if(e.key==='Escape')$('toc').hidden=true});
 document.querySelectorAll('.opts').forEach(o=>o.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const ok=i==o.dataset.a,w=o.nextElementSibling;b.className=ok?'yes':'nope';w.textContent=ok?'맞습니다. '+w.dataset.t:'다시 골라 보세요.'}));
