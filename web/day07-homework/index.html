@@ -979,8 +979,6 @@ const TB07HWH1=(A,o)=>{const m=A.m,C=A.C,tz=m?11.5:16,z=o.z||(m?11.5:15),zn=o.zn
 g.r=o.rows.map((q,i)=>{const r=A.g(0,-h/2+hd+rh*(i+.5),{},g);A.text(i+'번',-w/2+pd,1,{size:tz,fill:'#ffe9a8',w:800,a:'start'},r);r.c=CELL7(A,{x:-w/2+pd+iw+aw/2,y:0,w:aw,h:Math.min(rh-(m?3:8),m?30:54),v:[q[0],'adr'],zc:z},r);r.n=A.text(q[1],xn,1,{size:z,fill:'#fff',a:'start',w:700},r);r.q=[x1,x2].map((x,k)=>A.data(q[2+k],'num',x,0,{size:zn},r));return r});g.pt=(i,k)=>WP7(g.r[i].q[k]);
 g.rg=(i,t,q={})=>{const b=A.raw(A.rect(w-(m?4:8),rh-(m?0:2),{r:8,fill:'none',st:q.c||C.y,sw:m?2.8:4.5}),0,0,{o:0},g.r[i]);A.to(b,{o:1},t,.15);if(q.off)A.hide(b,q.off,.15);return b};
 g.qr=(i,k,t,q={})=>{const n=g.r[i].q[k],b=A.raw(A.rect(n.w+(m?5:9),n.h+(m?5:9),{r:n.h/2.2,fill:'none',st:q.c||C.y,sw:m?2.8:4.5}),0,0,{o:0},n);A.to(b,{o:1},t,.15);if(q.off)A.hide(b,q.off,.15);return b};return g};
-// 비어 있는 페이지 자리(점선은 지운다)
-const BX07HWH1=(g,id)=>{const b=g.I[id];while(b.el.firstChild)b.el.removeChild(b.el.firstChild);return b};
 
 // ── jb: 합계는 0에서 시작하고, 꺼낸 값을 하나씩 더한다 ──
 SC.jb=SN07HWH1((A,S)=>{const m=A.m,C=A.C,V=['15000','12000','1500'];BOARD(A,m?{x:200,y:108,w:392,h:208}:{x:239,y:270,w:458,h:524});
@@ -996,52 +994,68 @@ t=A.say(3,e+1);e=add(1,'15000','27000',t,.86);e=add(2,'27000','28500',e+.55,.86)
 t=A.say(4,e+.85);last.off(t);a.c.forEach((c,i)=>{const y=A.yes(c.w/2-(m?9:15),-c.h/2+(m?3:5),m?8.5:14,{},c);A.pop(y,t+.08+i*.22)});
 const s='3개 합계: 28500원',z=m?18:29,p=K.row(0),px=A.len('3',z,1)/2,pv=A.len('3개 합계: ',z,1)+A.len('28500',z,1)/2,t2=t+.95,rg=A.raw(A.rect(a.ln.w+(m?6:10),a.ln.h+(m?6:9),{r:7,fill:'none',st:C.y,sw:m?3:4.5}),0,0,{o:0},a.ln);A.to(rg,{o:1},t2,.15);T.ring(t2);const f1=FY07HWH1(A,'3','num',a.lenp,{x:p.x+px,y:p.y},t2+.05,{size:z,d:.95}),f2=FY07HWH1(A,'28500','num',T.at(),{x:p.x+pv,y:p.y},t2+.05,{size:z,d:.95,h:m?8:20});K.print(s,Math.max(f1,f2),{d:.2});S('print',f1);A.beat(T,f1+.7,1,.05,.4);A.wait(f1+1.3)});
 
-// ── kb: 상품마다 한 줄을 넣고, 그 금액을 합계에도 더한다 ──
+// 문서(DOM) 판(메모리 판 안). g.E(x,y,w,h) 요소 하나 · g.bx(y,h) 목록 요소(안에 줄이나 카드가 들어간다)
+const DM07HWH1=(A,o)=>{const m=A.m,g=A.g(o.x,o.y),tz=m?11.5:16;HEAD7(A,g,{t:'문서(DOM)'},o.w,o.h,tz);g.w=o.w;g.h=o.h;g.E=(x,y,w,h,p)=>{const e=A.g(x,y,{},p||g);e.raw(A.rect(w,h,{r:6,fill:'#f4fbff',st:'#5d8fc4',sw:m?1.4:2}));e.w=w;e.h=h;return e};g.bx=(y,h)=>{const e=A.raw(A.rect(o.w-(m?8:18),h,{r:7,fill:'#ffffff1c',st:'#9fe8cf',sw:m?1.4:2}),0,y,{},g);e.w=o.w-(m?8:18);e.h=h;return e};return g};
+// 크롬 페이지: 실행이 끝날 때까지 "아직 그리지 않음"이고, 끝나면 한 번에 그린다. o: t 제목, ts 글 크기, ty 제목의 자리, by bh 목록 자리. g.go(t,[보일 것의 이름],{이름:t=>그 자리를 다시 그릴 때 할 일}) → 끝 시각
+const PG07HWH1=(A,o)=>{const m=A.m,g=PAGE7(A,{x:o.x,y:o.y,w:o.w,h:o.h,url:o.url,items:[]});g.x0=-o.w/2+(m?8:16);g.iw=o.w-(m?16:32);A.text(o.t,g.x0,o.ty,{size:o.ts,w:800,a:'start'},g);g.box=A.raw(A.rect(g.iw,o.bh,{r:7,fill:'#f7fbff',st:'#9dbbd6',sw:m?1.5:2,dash:'7 6'}),0,o.by,{},g);const z=m?12:17;g.wn=A.note('아직 그리지 않음',0,o.by,{size:z,fill:'#54657a'},g);
+g.go=(t,ids,set={})=>{const hd=m?19:34,H=o.h-hd-4,n=A.note('실행 끝',0,o.by,{size:z,fill:A.C.num},g);A.hide(g.wn,t,.08);A.pop(n,t+.04);const d=t+.5,at=y=>d+.1+.95*Math.max(0,Math.min(1,(y+o.h/2-hd)/H));A.hide(n,at(o.by-o.bh/2),.08);A.hide(g.box,at(o.by-o.bh/2),.12);Object.values(set).forEach(([y,f])=>f(at(y)));return g.draw(d,{show:ids})};return g};
+
+// ── kb: 상품마다 한 줄을 문서(DOM)에 넣고, 그 금액을 합계에도 더한다. 크롬 페이지는 모두 끝난 뒤에 한 번에 그려진다 ──
 const OR07HWH1=[['1100','텀블러','15000','2','30000'],['1200','공책','1500','3','4500'],['1300','에코백','12000','1','12000']];
-SC.kb=SN07HWH1((A,S)=>{const m=A.m,C=A.C,lh=m?17:88,pg=PAGE7(A,{...(m?{x:200,y:73,w:392,h:138}:{x:146,y:270,w:276,h:524}),url:'hw2.html',items:[{id:'h1',k:'h1',tx:'주문 목록',size:m?15:32},{id:'li',k:'box',h:lh*3+(m?4:12)},{id:'sm',k:'box',h:m?21:78}]}),li=pg.I.li,sb=BX07HWH1(pg,'sm'),N=NU07HWH1(A,sb,-sb.w/2,0,m?14:26,'합계','0','원'),LT=i=>OR07HWH1[i][1]+' '+OR07HWH1[i][3]+'개 '+OR07HWH1[i][4]+'원',lz=m?13:22,ly=i=>-lh*1.5+lh*(i+.5),lx=-li.w/2+(m?7:12),la=s=>({x:WP7(li).x+lx+A.len(s,lz,0,500)/2,y:0});
-BOARD(A,m?{x:200,y:237,w:392,h:178}:{x:582,y:166,w:580,h:316});const Z=TB07HWH1(A,{...(m?{x:128,y:243,w:236,h:138}:{x:491,y:175,w:374,h:264}),z:m?12:18,zn:m?12:18,t:'주문 배열',adr:'2900',cols:['가격','개수'],rows:OR07HWH1}),T=CELL7(A,{...(m?{x:319,y:246,w:134,h:52}:{x:773,y:184,w:164,h:96}),nm:'합계',nz:m?13:21,zc:m?23:36,v:['0','num']}),u=CPUW(A,m?{x:200,y:384,w:380,h:92}:{x:582,y:435,w:566,h:180}),nt=m?22:36,tp=WP7(T);
+SC.kb=SN07HWH1((A,S)=>{const m=A.m,C=A.C;
+BOARD(A,m?{x:200,y:161,w:392,h:314}:{x:440,y:166,w:864,h:316});const Z=TB07HWH1(A,{...(m?{x:128,y:96,w:236,h:132}:{x:491,y:175,w:374,h:264}),z:m?12:18,zn:m?12:18,t:'주문 배열',adr:'2900',cols:['가격','개수'],rows:OR07HWH1}),T=CELL7(A,{...(m?{x:319,y:98,w:134,h:52}:{x:773,y:184,w:164,h:96}),nm:'합계',nz:m?13:21,zc:m?23:36,v:['0','num']}),u=CPUW(A,m?{x:101,y:380,w:180,h:96}:{x:582,y:435,w:566,h:180}),nt=m?22:36,tp=WP7(T);
+// 문서(DOM): 제목, 목록, 합계. 목록 안에 줄이 하나씩 들어간다
+const D=DM07HWH1(A,m?{x:200,y:236,w:380,h:138}:{x:155,y:175,w:270,h:264}),ew=D.w-(m?8:18),lh=m?19.5:44,LT=i=>OR07HWH1[i][1]+' '+OR07HWH1[i][3]+'개 '+OR07HWH1[i][4]+'원',lz=m?12.5:20,e1=D.E(0,m?-36:-85,ew,m?19:32),li=D.bx(m?5:4,m?60:136),e2=D.E(0,m?52:103,ew,m?22:44),px=-ew/2+(m?7:12);A.text('주문 목록',px,1,{size:m?12.5:20,w:800,a:'start'},e1);const N=NU07HWH1(A,e2,px,0,m?13:22,'합계','0','원'),ly=i=>lh*(i-1),lx=-li.w/2+(m?12:17);
+const R=OR07HWH1.map((_,i)=>{const e=D.E(0,ly(i),li.w-(m?8:14),lh-(m?3:8),li);e.f=A.raw(A.rect(e.w,e.h,{r:6,fill:C.yb,st:C.y,sw:2}),0,0,{o:0},e);A.text(LT(i),lx,1,{size:lz,a:'start',w:500},e);e.v.o=0;return e});
+// 크롬 페이지: 처음부터 있고, 끝에 한 번에 그린다
+const pg=PG07HWH1(A,{...(m?{x:300,y:380,w:192,h:112,ty:-27,by:5,bh:47}:{x:146,y:432,w:276,h:200,ty:-47,by:14,bh:82}),url:'hw2.html',t:'주문 목록',ts:m?14:24}),py=m?42:77,NP=NU07HWH1(A,pg,pg.x0,py,m?13:21,'합계','0','원');OR07HWH1.forEach((_,i)=>{const g=pg.I['r'+i]=A.g(0,(m?5:14)+(m?15.5:27)*(i-1),{o:0},pg);A.text(LT(i),pg.x0+(m?2:4),1,{size:m?12.5:19,a:'start',w:500},g)});
 // 금액이 합계 칸 바로 아래로 가고, 짧은 식이 나온 뒤 칸의 값이 바뀐다 → 바뀐 시각
-let ad=null;const plus=(s0,v,s1,a,t,d,h)=>{const to={x:tp.x,y:tp.y+(m?42:77)};if(ad)A.hide(ad,t+.1,.15);const e=FY07HWH1(A,v,'num',a,to,t,{size:m?14:21,d,h});ad=A.text(s0+' + '+v,to.x,to.y,{size:m?13:21,fill:'#fff',mono:1,w:700});A.pop(ad,e);T.put(s1,'num',e+h2);return e+h2},h2=.28;
-// 한 줄이 페이지로 간다 → 도착 시각
-const line=(i,a,t,d)=>{const s=LT(i),y=WP7(li).y+ly(i),e=FY07HWH1(A,s,'str',a,{x:la(s).x,y},t,{size:m?13:21,d,h:m?8:22}),n=A.text(s,lx,ly(i)+1,{size:lz,a:'start',w:500},li),f=A.raw(A.rect(li.w-(m?6:10),m?15:44,{r:6,fill:C.yb,st:C.y,sw:2}),0,ly(i),{o:0},li);li.el.insertBefore(f.el,n.el);A.to(f,{o:1},e,.1);A.hide(f,e+.9,.3);A.show(n,e,.1);return e};
+let ad=null;const h2=.28,plus=(s0,v,s1,a,t,d,h)=>{const to={x:tp.x,y:tp.y+(m?42:77)};if(ad)A.hide(ad,t+.1,.15);const e=FY07HWH1(A,v,'num',a,to,t,{size:m?14:21,d,h});ad=A.text(s0+' + '+v,to.x,to.y,{size:m?13:21,fill:'#fff',mono:1,w:700});A.pop(ad,e);T.put(s1,'num',e+h2);return e+h2};
+// 한 줄이 문서의 목록으로 간다 → 도착 시각
+const line=(i,a,t,d)=>{const s=LT(i),q=WP7(R[i]),e=FY07HWH1(A,s,'str',a,{x:q.x+lx+A.len(s,lz,0,500)/2,y:q.y},t,{size:m?13:20,d,h:m?8:22});A.show(R[i],e,.1);A.to(R[i].f,{o:1},e,.1);A.hide(R[i].f,e+.9,.3);return e};
 // 첫째 말
 Z.ring(.08,{off:1.9});Z.r.forEach((r,i)=>A.beat(r,.2+i*.45,1,.035,.42));S('find',.08);Z.rg(0,2.3,{off:4.3});A.beat(Z.r[0].n,2.4,1,.1,.4);Z.r[0].q.forEach((q,i)=>A.beat(q,2.9+i*.4,1,.14,.4));A.wait(4.4);
-// 둘째 말: 가격 × 개수, 한 줄을 페이지에
-let t=A.say(2,4.5);const q0=EQ07HWH1(A,u,'15000','×','2','30000',nt);Z.qr(0,0,t+.02,{off:t+1.1});const[e1,d1]=FY07HWH1(A,'15000','num',Z.pt(0,0),q0.a,t+.1,{size:q0.z,stay:1,h:-10});Z.qr(0,1,t+.5,{off:t+1.5});const[e2,d2]=FY07HWH1(A,'2','num',Z.pt(0,1),q0.b,t+.55,{size:q0.z,stay:1,h:-10});q0.D.push(d1,d2);let r=q0.in(e2+.02);S('calc',e2+.02);let e=line(0,{x:u.sx,y:u.sy-(m?33:50)},r+.75,1);S('print',e);A.wait(e+.75);
-// 셋째 말: 같은 금액을 합계 칸에도. 페이지의 합계는 그대로
-t=A.say(3,e+.85);A.beat(q0.d,t+.02,1,.14,.45);e=plus('0','30000','30000',q0.r,t+.45,.9,m?6:-10);S('save',e);T.ring(e,{off:e+1.3});N.ring(e+1.45,{off:e+3.1});const nn=N.end(),g=A.note('그대로',0,nn.y,{size:m?12:18,fill:'#54657a'});g.v.x=nn.x+g.w/2+(m?8:14);A.pop(g,e+1.6);A.beat(g,e+2.3,1,.08,.4);A.wait(e+3.2);
-// 넷째 말: 공책, 에코백, 그리고 마지막에 한 번
-t=A.say(4,e+3.3);A.hide(g,t+.02,.2);let pv=q0,sm=30000,t0=t;[1,2].forEach(i=>{const o=OR07HWH1[i],q=EQ07HWH1(A,u,o[2],'×',o[3],o[4],nt),n=String(sm+ +o[4]);pv.off(t0-.02);Z.rg(i,t0+.03,{off:t0+1.55});q.now(t0+.18);r=q.in(t0+.35,{k:.5});e=line(i,{x:u.sx,y:u.sy-(m?33:50)},r+.12,.72);S('print',e);const f=plus(String(sm),o[4],n,q.r,r+.36,.66,m?6:-10);sm=+n;pv=q;t0=f+.2});
-T.ring(t0+.15,{off:t0+1.2});e=FY07HWH1(A,'46500','num',T.at(),{x:N.at().x+(m?14:26),y:N.at().y},t0+.2,{size:m?16:26,d:.95});N.set('46500',e,.8);S('print',e);const k=N.end(),y=A.yes(k.x+(m?16:26),k.y,m?8.5:14);A.pop(y,e+.45);S('ok',e+.45);A.wait(e+1)});
+// 둘째 말: 가격 × 개수, 한 줄을 문서에
+let t=A.say(2,4.5);const q0=EQ07HWH1(A,u,'15000','×','2','30000',nt);Z.qr(0,0,t+.02,{off:t+1.1});const[a1,d1]=FY07HWH1(A,'15000','num',Z.pt(0,0),q0.a,t+.1,{size:q0.z,stay:1,h:-10});Z.qr(0,1,t+.5,{off:t+1.5});const[a2,d2]=FY07HWH1(A,'2','num',Z.pt(0,1),q0.b,t+.55,{size:q0.z,stay:1,h:-10});q0.D.push(d1,d2);let r=q0.in(a2+.02);S('calc',a2+.02);const up={x:u.sx,y:u.sy-(m?33:50)};let e=line(0,up,r+.75,1);S('print',e);A.wait(e+.75);
+// 셋째 말: 같은 금액을 합계 칸에도. 문서와 페이지의 합계는 그대로
+t=A.say(3,e+.85);A.beat(q0.d,t+.02,1,.14,.45);e=plus('0','30000','30000',q0.r,t+.45,.9,m?6:-10);S('save',e);T.ring(e,{off:e+1.3});const same=(n,t)=>{const k=n.end(),g=A.note('그대로',0,k.y,{size:m?11.5:18,fill:'#54657a'});g.v.x=k.x+g.w/2+(m?6:14);A.pop(g,t);A.beat(g,t+.7,1,.08,.4);return g};N.ring(e+1.35,{off:e+3.1});NP.ring(e+1.75,{off:e+3.1});const sm2=[same(N,e+1.45),same(NP,e+1.85)];A.beat(pg.wn,e+2,1,.08,.4);A.wait(e+3.2);
+// 넷째 말: 공책, 에코백, 합계를 문서에 한 번. 모두 끝나면 크롬이 한 번에 그린다
+t=A.say(4,e+3.3);A.hide(sm2,t+.02,.2);let pv=q0,sm=30000,t0=t;[1,2].forEach(i=>{const o=OR07HWH1[i],q=EQ07HWH1(A,u,o[2],'×',o[3],o[4],nt),n=String(sm+ +o[4]);pv.off(t0-.02);Z.rg(i,t0+.03,{off:t0+1.45});q.now(t0+.18);r=q.in(t0+.32,{k:.45});e=line(i,up,r+.1,.66);S('print',e);const f=plus(String(sm),o[4],n,q.r,r+.3,.6,m?6:-10);sm=+n;pv=q;t0=f+.1});
+T.ring(t0+.02,{off:t0+1});e=FY07HWH1(A,'46500','num',T.at(),{x:N.at().x+(m?14:22),y:N.at().y},t0+.06,{size:m?15:24,d:.8});N.set('46500',e,.8);S('save',e);
+e=pg.go(e+.2,['r0','r1','r2'],{n:[py,q=>NP.set('46500',q,.25)]});S('zoom',e-1.25);const k=NP.end(),y=A.yes(k.x+(m?15:26),k.y,m?8:14);A.pop(y,e+.02);S('ok',e+.02);A.wait(e+.5)});
 
-// ── lb: 함수 하나가 상품을 받아 카드를 만들어 돌려준다 ──
+// ── lb: 함수 하나가 상품을 받아 카드를 만들어 돌려준다. 카드는 문서(DOM)에 하나씩 들어가고, 크롬 페이지는 모두 끝난 뒤에 한 번에 그려진다 ──
 const PR07HWH1=[['1100','텀블러','15000','30'],['1200','공책','1500','0'],['1300','에코백','12000','8'],['1400','가방','30000','0']];
 SC.lb=SN07HWH1((A,S)=>{const m=A.m,C=A.C;
-BOARD(A,m?{x:200,y:84,w:392,h:160}:{x:185,y:270,w:350,h:524});const Z=TB07HWH1(A,{...(m?{x:123,y:90,w:226,h:122}:{x:185,y:199,w:330,h:308}),z:m?11.5:15.5,zn:m?11:15.5,t:'상품 배열',adr:'2900',cols:['가격','재고'],rows:PR07HWH1}),T=CELL7(A,{...(m?{x:314,y:102,w:138,h:46}:{x:185,y:464,w:250,h:86}),nm:'살 수 있는 상품의 수',nz:m?11.5:20,zc:m?24:42,v:['0','num']});
+BOARD(A,m?{x:200,y:132,w:392,h:256}:{x:440,y:166,w:864,h:316});const Z=TB07HWH1(A,{...(m?{x:123,y:89,w:226,h:122}:{x:182,y:173,w:320,h:262}),z:m?11.5:15.5,zn:m?11:15.5,t:'상품 배열',adr:'2900',cols:['가격','재고'],rows:PR07HWH1}),T=CELL7(A,{...(m?{x:314,y:100,w:138,h:46}:{x:462,y:188,w:206,h:92}),nm:'살 수 있는 상품의 수',nz:m?11.5:17,zc:m?24:42,v:['0','num']});
+// 문서(DOM): 제목, 개수, 목록. 목록 안에 카드 요소가 하나씩 들어간다
+const D=DM07HWH1(A,m?{x:200,y:201,w:380,h:98}:{x:720,y:173,w:276,h:262}),cw=m?180:236,ch=m?21:32,ew=m?180:258,q1=D.E(m?-95:0,m?-18:-84,ew,m?20:30),q2=D.E(m?95:0,m?-18:-48,ew,m?20:32),li=D.bx(m?20:50,m?50:154),N=NU07HWH1(A,q2,-ew/2+(m?7:12),0,m?12.5:19,'살 수 있는 상품','0','개'),L=WP7(li),slot=i=>m?{x:L.x+(i%2?1:-1)*(cw/2+2),y:L.y+(i>1?1:-1)*(ch/2+1.5)}:{x:L.x,y:L.y+37*(i-1.5)};A.text('상품 목록',-ew/2+(m?7:12),1,{size:m?12.5:19,w:800,a:'start'},q1);
 // 함수 판
-const fx=m?200:468,fy=m?231:270,fw=m?392:196,fh=m?122:524,F=A.g(fx,fy);F.raw(A.rect(fw,fh,{r:14,fill:'#f6f2ff',st:C.kw,sw:m?2.5:4,f:'fSh'}));const ft=A.text('카드 만들기 함수',0,-fh/2+(m?14:26),{size:m?13:20,w:800,fill:C.kw},F);if(m)ft.v.x=-fw/2+10+A.len('카드 만들기 함수',13,0,800)/2;const ob=m?{x:101,y:240,w:174,h:88}:{x:468,y:158,w:176,h:200},cp=m?{x:298,y:242,s:1.4}:{x:468,y:372,s:1.16};
-// 비어 있는 자리(점선): 받은 상품, 카드
-[[ob.x,ob.y,ob.w,ob.h,'받은 상품'],[cp.x,cp.y,m?123:137,m?64:165,'카드 요소']].forEach(([x,y,w,h,s])=>{F.raw(`<rect x="${x-fx-w/2}" y="${y-fy-h/2}" width="${w}" height="${h}" rx="9" fill="#fff" stroke="#b79be8" stroke-width="2" stroke-dasharray="7 6"/>`);A.text(s,x-fx,y-fy+1,{size:m?12.5:18,w:700,fill:'#4b2a92',o:.5},F)});
+const fx=m?102:228,fy=m?351:432,fw=m?196:440,fh=m?170:200,F=A.g(fx,fy);F.raw(A.rect(fw,fh,{r:14,fill:'#f6f2ff',st:C.kw,sw:m?2.5:4,f:'fSh'}));const ft=A.text('카드 만들기 함수',-fw/2+(m?9:16),-fh/2+(m?15:23),{size:m?13:20,w:800,fill:C.kw,a:'start'},F),ob=m?{x:102,y:340,w:180,h:96}:{x:102,y:450,w:172,h:148},cp=m?{x:102,y:412,s:1}:{x:318,y:450,s:.98};
+// 비어 있는 자리(점선): 받은 상품, 카드 요소
+[[ob.x,ob.y,ob.w,ob.h,'받은 상품'],[cp.x,cp.y,m?184:238,m?27:44,'카드 요소']].forEach(([x,y,w,h,s])=>{F.raw(`<rect x="${x-fx-w/2}" y="${y-fy-h/2}" width="${w}" height="${h}" rx="9" fill="#fff" stroke="#b79be8" stroke-width="2" stroke-dasharray="7 6"/>`);if(m||s==='받은 상품')A.text(s,x-fx,y-fy+1,{size:m?12.5:18,w:700,fill:'#4b2a92',o:.5},F)});if(!m)A.text('카드 요소',cp.x-fx-119,cp.y-fy-37,{size:16,w:800,fill:'#4b2a92',a:'start'},F);
 const Fr=(t,off)=>{const b=A.raw(A.rect(fw+(m?4:8),fh+(m?4:8),{r:16,fill:'none',st:C.y,sw:m?3.5:6}),0,0,{o:0},F);A.to(b,{o:1},t,.15);A.hide(b,off,.2)};
-// 페이지
-const lih=m?54:316,pg=PAGE7(A,{...(m?{x:200,y:368,w:392,h:134}:{x:726,y:270,w:292,h:524}),url:'hw3.html',items:[{id:'h1',k:'h1',tx:'상품 목록',size:m?14.5:32},{id:'cn',k:'box',h:m?19:52},{id:'li',k:'box',h:lih}]}),li=pg.I.li,cb=BX07HWH1(pg,'cn'),N=NU07HWH1(A,cb,-cb.w/2,0,m?13:22,'살 수 있는 상품','0','개'),L=WP7(li),cw=m?88:118,ch=m?46:142,slot=i=>m?{x:L.x-li.w/2+(li.w-cw*4)/5*(i+1)+cw*(i+.5),y:L.y}:{x:L.x+(i%2?1:-1)*(cw/2+5),y:L.y+(i>1?1:-1)*(ch/2+5)};
-// 카드 한 장: 요소가 먼저 생기고 이름과 가격이 들어간다
-const card=i=>{const g=A.g(cp.x,cp.y,{s:cp.s}),nz=m?12.5:23,pz=m?12:20,p=PR07HWH1[i],w=p[3]==='0'?'품절':p[2]+'원';g.raw(A.rect(cw,ch,{r:7,fill:'#fff',st:'#7f97ae',sw:m?1.5:2.5,f:'fSm'}));g.n=A.text(p[1],0,m?-10:-26,{size:nz,w:800},g);g.p=A.text(w,0,m?11:28,{size:pz,w:500},g);g.n.v.o=g.p.v.o=0;g.w=w;g.nz=nz*cp.s;g.pz=pz*cp.s;g.na={x:cp.x,y:cp.y+cp.s*(m?-10:-26)};g.pa={x:cp.x,y:cp.y+cp.s*(m?11:28)};g.mark=(n,t,off)=>{const b=A.raw(A.rect(A.len(n.str,n.size,0,800)+(m?8:14),n.size*1.6,{r:6,fill:C.yb,st:C.y,sw:2}),0,n.v.y-1,{o:0},g);g.el.insertBefore(b.el,g.n.el);A.to(b,{o:1},t,.12);A.hide(b,off,.25)};return g};
+// 크롬 페이지: 처음부터 있고, 끝에 한 번에 그린다
+const wd=i=>PR07HWH1[i][3]==='0'?'품절':PR07HWH1[i][2]+'원',pg=PG07HWH1(A,{...(m?{x:301,y:351,w:190,h:170,ty:-52,by:27,bh:106}:{x:665,y:432,w:414,h:200,ty:-48,by:44,bh:94}),url:'hw3.html',t:'상품 목록',ts:m?14:24}),py=m?-35:-20,NP=NU07HWH1(A,pg,pg.x0,py,m?12.5:18,'살 수 있는 상품','0','개'),gp=m?4:8,vw=m?(pg.iw-gp)/2:(pg.iw-gp*3)/4,vh=m?51:92;PR07HWH1.forEach((p,i)=>{const g=pg.I['c'+i]=A.g(m?(i%2?1:-1)*(vw+gp)/2:(vw+gp)*(i-1.5),m?27+(i>1?1:-1)*(vh+gp)/2:44,{o:0},pg);g.raw(A.rect(vw,vh,{r:5,fill:'#fff',st:'#8fa1b5',sw:m?1.4:2}));A.text(p[1],0,m?-10:-17,{size:m?12.5:20,w:800},g);A.text(wd(i),0,m?11:18,{size:m?12:18,w:500},g)});
+// 카드 요소 한 개: 요소가 먼저 생기고 이름과 가격이 들어간다
+const card=i=>{const g=A.g(cp.x,cp.y,{s:cp.s}),nz=m?12.5:19,pz=m?12.5:18,p=PR07HWH1[i],w=wd(i),x1=-cw/4,x2=cw/4-(m?4:6);g.raw(A.rect(cw,ch,{r:6,fill:'#f4fbff',st:'#5d8fc4',sw:m?1.5:2.2}));g.n=A.text(p[1],x1,1,{size:nz,w:800},g);g.p=A.text(w,x2,1,{size:pz,w:500},g);g.n.v.o=g.p.v.o=0;g.na={x:cp.x+cp.s*x1,y:cp.y};g.pa={x:cp.x+cp.s*x2,y:cp.y};g.mark=(n,t,off)=>{const b=A.raw(A.rect(A.len(n.str,n.size,0,800)+(m?8:14),ch-(m?4:6),{r:5,fill:C.yb,st:C.y,sw:2}),n.v.x,0,{o:0},g);g.el.insertBefore(b.el,g.n.el);A.to(b,{o:1},t,.12);A.hide(b,off,.25)};return g};
 // 상품을 함수에 넘긴다. 받은 상품은 함수 판 안에 이름, 가격, 재고로 보인다 → 도착 시각
-let old=null;const give=(i,t,d)=>{const p=PR07HWH1[i],o=OBJ7(A,{...ob,t:m?null:'받은 상품',tz:16,kw:m?50:62,zc:m?14:21,p:[['이름',p[1],'str'],['가격',p[2],'num'],['재고',p[3],'num']]});o.at7={};['이름','가격','재고'].forEach(k=>o.at7[k]=o.c[k].at());if(old)A.hide(old,t,.12);const a=WP7(Z.r[i]);o.v.x=a.x;o.v.y=a.y;o.v.s=.55;o.v.o=0;A.show(o,t+.02,.1);A.to(o,{x:ob.x,y:ob.y,s:1},t+.05,d);old=o;return t+.05+d};
-const put=(g,i,t,d,s=1)=>{const q=slot(i);A.to(g,{x:q.x,y:q.y,s},t,d);return t+d};
+let old=null;const give=(i,t,d)=>{const p=PR07HWH1[i],o=OBJ7(A,{...ob,t:m?null:'받은 상품',tz:16,kw:m?50:62,zc:m?14:20,p:[['이름',p[1],'str'],['가격',p[2],'num'],['재고',p[3],'num']]});o.at7={};['이름','가격','재고'].forEach(k=>o.at7[k]=o.c[k].at());if(old)A.hide(old,t,.12);const a=WP7(Z.r[i]);o.v.x=a.x;o.v.y=a.y;o.v.s=.55;o.v.o=0;A.show(o,t+.02,.1);A.to(o,{x:ob.x,y:ob.y,s:1},t+.05,d);old=o;return t+.05+d};
+// 함수가 돌려준 카드를 문서의 목록에 넣는다. 먼저 위로 올라가서 크롬 페이지 위를 지나가지 않는다
+const put=(g,i,t,d,s=1)=>{const q=slot(i);A.to(g,{y:q.y,s},t,d*.7);A.to(g,{x:q.x},t+d*.35,d*.65);return t+d};
 // 첫째 말
 Z.ring(.08,{off:1.3});Z.r.forEach((r,i)=>A.beat(r,.15+i*.28,1,.035,.38));S('find',.08);Z.rg(0,1.6,{off:3.1});A.beat(Z.r[0].n,1.7,1,.1,.4);let e=give(0,2.2,.95);S('move',2.2);Fr(e,e+.85);A.beat(F,e,1,.025,.4);A.wait(e+.95);
 // 둘째 말: 카드 요소 → 이름 → 가격 → 돌려주기
-let t=A.say(2,e+1.05);const G=[0,1,2,3].map(card);G.forEach(g=>g.v.o=0);const g0=G[0],o0=old;A.pop(g0,t+.05,cp.s);S('name',t+.05);o0.row('이름',t+.8,{off:t+1.7});e=FY07HWH1(A,'텀블러','str',o0.at7['이름'],g0.na,t+.85,{size:m?14:21,d:.75,h:m?8:-8});A.show(g0.n,e,.08);g0.mark(g0.n,e,e+.7);o0.row('가격',t+1.75,{off:t+2.65});e=FY07HWH1(A,'15000','num',o0.at7['가격'],g0.pa,t+1.8,{size:m?14:21,d:.75,h:m?8:-8});A.show(g0.p,e,.08);g0.mark(g0.p,e,e+.7);S('save',e);
-const rt=A.note('돌려주기',m?200:468,m?296:492,{size:m?12:19,fill:C.kw});if(m){rt.v.x=fw-rt.w/2-2;rt.v.y=fy-fh/2+14}A.pop(rt,e+.65);A.beat(g0,e+.75,1,.05,.4);A.wait(e+1.55);
-// 셋째 말: 페이지에 넣고, 재고가 있으니까 개수에 하나를 더한다
+let t=A.say(2,e+1.05);const G=[0,1,2,3].map(card);G.forEach(g=>g.v.o=0);const g0=G[0],o0=old;A.pop(g0,t+.05,cp.s);S('name',t+.05);o0.row('이름',t+.8,{off:t+1.7});e=FY07HWH1(A,'텀블러','str',o0.at7['이름'],g0.na,t+.85,{size:m?14:20,d:.75,h:m?8:14});A.show(g0.n,e,.08);g0.mark(g0.n,e,e+.7);o0.row('가격',t+1.75,{off:t+2.65});e=FY07HWH1(A,'15000','num',o0.at7['가격'],g0.pa,t+1.8,{size:m?14:20,d:.75,h:m?8:14});A.show(g0.p,e,.08);g0.mark(g0.p,e,e+.7);S('save',e);
+const rt=A.note('돌려주기',m?162:318,m?280:502,{size:m?11.5:19,fill:C.kw});A.pop(rt,e+.65);A.beat(g0,e+.75,1,.05,.4);A.wait(e+1.55);
+// 셋째 말: 문서에 넣고, 재고가 있으니까 개수에 하나를 더한다
 t=A.say(3,e+1.65);A.hide(rt,t+.5,.2);e=put(g0,0,t+.05,.95);A.hide(old,e,.3);old=null;S('print',e);Z.rg(0,e+.45,{off:e+2.9});Z.qr(0,1,e+.5,{off:e+2.9});A.beat(Z.r[0].q[1],e+.55,2,.16,.4);const pl=A.data('+1','num',0,0,{size:m?14:22},T);pl.v.x=T.w/2-pl.w/2-(m?3:6);pl.v.y=0;A.pop(pl,e+1.3);A.hide(pl,e+2.05,.12);T.put('1','num',e+2.05);S('save',e+2.05);T.ring(e+2.05,{off:e+3.1});A.wait(e+3.2);
-// 넷째 말: 공책은 품절, 이어서 에코백과 가방
-t=A.say(4,e+3.3);Z.rg(1,t+.02,{off:t+3});e=give(1,t+.05,.5);const g1=G[1],o1=old;A.pop(g1,e+.02,cp.s);A.show(g1.n,e+.35,.08);o1.row('재고',e+.5,{off:e+1.8});A.beat(o1.c['재고'],e+.55,1,.12,.4);A.show(g1.p,e+1.2,.08);g1.mark(g1.p,e+1.2,e+2.1);A.beat(g1.p,e+1.22,1,.2,.4);S('no',e+1.2);e=put(g1,1,e+1.85,.5);A.hide(old,e-.1,.2);old=null;
-const same=(t,off)=>{const n=A.note('그대로',0,0,{size:m?11.5:18,fill:'#54657a'},T);n.v.x=m?T.w/2-n.w/2-2:T.w/2-n.w/2-6;n.v.y=0;A.pop(n,t);A.hide(n,off,.12)};same(e+.02,e+1);
-const fast=(i,t)=>{Z.rg(i,t,{off:t+.95});const e=give(i,t,.32),g=G[i];A.pop(g,e,cp.s);A.show([g.n,g.p],e+.12,.08);const f=put(g,i,e+.48,.38);A.hide(old,f-.05,.12);old=null;return f};e=fast(2,e+.3);T.put('2','num',e+.02);S('save',e+.02);e=fast(3,e-.05);same(e-.3,e+.3);
-T.ring(e+.33,{off:e+1.2});e=FY07HWH1(A,'2','num',T.at(),N.at(),e+.35,{size:m?16:26,d:.68});N.set('2',e,.85);S('print',e);const k=N.end(),y=A.yes(k.x+(m?16:26),k.y,m?8.5:14);A.pop(y,e+.25);A.wait(e+.7)});
+// 넷째 말: 공책은 품절, 이어서 에코백과 가방. 모두 끝나면 크롬이 한 번에 그린다
+t=A.say(4,e+3.3);Z.rg(1,t+.02,{off:t+2.8});e=give(1,t+.05,.45);const g1=G[1],o1=old;A.pop(g1,e+.02,cp.s);A.show(g1.n,e+.3,.08);o1.row('재고',e+.45,{off:e+1.7});A.beat(o1.c['재고'],e+.5,1,.12,.4);A.show(g1.p,e+1.1,.08);g1.mark(g1.p,e+1.1,e+1.9);A.beat(g1.p,e+1.12,1,.2,.4);S('no',e+1.1);e=put(g1,1,e+1.55,.5);A.hide(old,e-.1,.2);old=null;
+const same=(t,off)=>{const n=A.note('그대로',0,0,{size:m?11.5:17,fill:'#54657a'},T);n.v.x=T.w/2-n.w/2-(m?2:6);n.v.y=0;A.pop(n,t);A.hide(n,off,.12)};same(e+.02,e+.95);
+const fast=(i,t)=>{Z.rg(i,t,{off:t+.95});const e=give(i,t,.3),g=G[i];A.pop(g,e,cp.s);A.show([g.n,g.p],e+.12,.08);const f=put(g,i,e+.46,.36);A.hide(old,f-.05,.12);old=null;return f};e=fast(2,e+.12);T.put('2','num',e+.02);S('save',e+.02);e=fast(3,e-.05);same(e-.3,e+.25);G.slice(1).forEach(g=>A.world.el.appendChild(g.el));
+T.ring(e+.27,{off:e+1.05});e=FY07HWH1(A,'2','num',T.at(),N.at(),e+.29,{size:m?15:24,d:.6});N.set('2',e,.8);
+e=pg.go(e+.12,['c0','c1','c2','c3'],{n:[py,q=>NP.set('2',q,.8)]});S('zoom',e-1.25);const k=NP.end(),y=A.yes(k.x+(m?14:26),k.y,m?8:14);A.pop(y,e-.15);A.wait(e+.3)});
 }
 ANI.show(S[n]);
 </script></body></html>

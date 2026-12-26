@@ -925,7 +925,21 @@ const BX_07ANSA1=(A,c,i,a,b,t,q={})=>{const p=c.tok(i,a),r=c.tok(i,b,q.nb),l=p.x
 // 칸 바로 아래에 붙는 짧은 글(노란 바탕)
 const TG_07ANSA1=(A,R,id,s,t)=>{const m=A.m,n=R.n(id),p=WP7(n),z=m?11:14.5,k=A.note(s,p.x,p.y+n.h/2+z*1.15+(m?1:4),{size:z,fill:A.C.y,c:A.C.ink});A.pop(k,t);A.beat(k,t+.7,1,.08);return k};
 // CPU 화면에 계산 줄을 시각마다 하나씩. L: [[글, 시각],…]
-const CP_07ANSA1=(A,u,L)=>{const z=Math.min(A.m?15:20,u.sh/(L.length*1.5+.4),...L.map(q=>(u.sw-(A.m?14:22))/A.len(q[0],100,0,800)*100));A.snd('calc',L[0][1]);return L.map(([s,t],i)=>{const n=A.text(s,u.sx,u.sy+(i-(L.length-1)/2)*z*1.5,{size:z,w:800,fill:A.C.navy});A.pop(n,t);if(!i||t-L[i-1][1]>.5)u.on(t,.35);return n})};
+const CP_07ANSA1=(A,u,L)=>{const z=Math.min(A.m?15:20,u.sh/(L.length*1.5+.4),...L.map(q=>(u.sw-(A.m?8:22))/A.len(q[0],100,0,800)*100));A.snd('calc',L[0][1]);return L.map(([s,t],i)=>{const n=A.text(s,u.sx,u.sy+(i-(L.length-1)/2)*z*1.5,{size:z,w:800,fill:A.C.navy});A.pop(n,t);if(!i||t-L[i-1][1]>.5)u.on(t,.35);return n})};
+// CPU에서 값 두 개를 계산한다. PC는 한 줄(a × b = 결과), 휴대폰은 결과가 아랫줄. 값은 l, r 칸에서 날아온다 → {res 결과가 나오는 시각}. 지울 것은 R.J에 모은다
+const OP_07ANSA1=(A,R,o,t)=>{const m=A.m,C=A.C,u=R.u,z=m?12:16,a=R.at(o.l),b=R.at(o.r),pw=s=>A.len(s,z,1,700)+z*1.1,g=z*1.7,wa=pw(a.s),wb=pw(b.s),wr=pw(o.res),W=wa+g+wb+(m?0:g+wr),x0=u.sx-W/2,y1=m?u.sy-u.sh*.23:u.sy,y2=m?u.sy+u.sh*.24:u.sy,xb=x0+wa+g+wb/2,xr=m?u.sx:x0+W-wr/2;
+const go=(id,p,x,w,k)=>{const q=A.raw(A.rect(w,z*1.75,{r:z*.6,fill:'#f3f8fd',st:C.line,dash:'6 6',sw:2}),x,y1);A.show(q,t,.2);const d=A.data(p.s,p.ty,p.x,p.y,{size:z});A.show(d,k,.15);R.ring(id,k-.1,{off:k+.9});A.snd('move',k+.05);R.J.push(q,d);return A.fly(d,{x,y:y1},k+.05,.85,m?14:36)};go(o.l,a,x0+wa/2,wa,t+.15);const e=go(o.r,b,xb,wb,t+.55),tx=(s,x,k)=>{const n=A.text(s,x,y1+1,{size:z*1.15,mono:1,w:800,fill:C.kw});A.pop(n,k);R.J.push(n)};tx(o.op,x0+wa+g/2,e-.1);A.snd('calc',e+.1);u.on(e+.05,.6);const rs=e+.65;if(!m)tx('=',xb+wb/2+g/2,rs-.1);const d=A.data(o.res,'num',xr,y2,{size:z});A.pop(d,rs);R.J.push(d);A.snd('ok',rs);R.last={s:o.res,ty:'num',x:xr,y:y2};return{res:rs}};
+// 문서(DOM) 판: <div class="list"> 안에 <p>가 한 줄씩 이어지고, 합계 <p>는 그 아래로 내려간다. n0 처음부터 있는 줄 수
+// → g.l[i] 줄, g.tt 합계 줄, g.Y(k) k번째 줄의 높이, g.set(글,t) 합계 줄의 글이 바뀐다
+const DM_07ANSA1=(A,o)=>{const m=A.m,tz=m?11:14,z=m?11:13.4,hd=m?19:27,rh=(o.h-hd-(m?3:5))/5,bh=rh-(m?2.4:3.6),pd=m?4:7,ind=m?7:13,g=A.g(o.x,o.y),n0=o.n0;HEAD7(A,g,{t:'문서(DOM)'},o.w,o.h,tz);g.Y=k=>-o.h/2+hd+rh*(k+.5);
+const row=(tg,tx,d,k)=>{const x=-o.w/2+pd+d*ind,w=o.w/2-pd-x,n=A.g(x+w/2,g.Y(k),{},g),q=m?3:6,W=A.len(tg,z,1,700);n.raw(A.rect(w,bh,{r:5,fill:'#f4fbff',st:'#5d8fc4',sw:m?1.3:1.8}));A.text(tg,-w/2+q,0,{size:z,mono:1,w:700,fill:'#0b5fc0',a:'start'},n);n.w=w;n.h=bh;n.sz=z;n.x0=-w/2+q+W+(m?3:7);if(tx)n.t=A.text(tx,n.x0,-.6,{size:z,a:'start',w:700,fill:A.C.str},n);
+n.ring=(t,u={})=>{const b=A.raw(A.rect(w+(m?3:5),bh+(m?3:5),{r:6,fill:'none',st:u.c||A.C.y,sw:m?2.6:4}),0,0,{o:0},n);A.to(b,{o:1},t,.12);if(u.off)A.hide(b,u.off,.25);return b};return n};
+const L=row('<div class="list">','',0,0),lx=-o.w/2+pd+ind*.45;g.l=[0,1,2].map(i=>{const l=A.line(`M${lx} ${g.Y(0)+bh/2}V${g.Y(i+1)}H${-o.w/2+pd+ind}`,{c:'#9fe8cf',w:m?1.8:2.6},g),n=row('<p>',T_07ANSA1(i),1,i+1);n.ln=l;if(i>=n0)n.v.o=l.v.o=0;return n});g.tt=row('<p>','합계 0원',0,n0+1);
+g.set=(s,t)=>{const n=g.tt,b=A.text(s,n.x0,-.6,{size:z,a:'start',w:700,fill:A.C.str},n);A.to(n.t,{o:0},t,.05);A.show(b,t,.12);n.t=b};return g};
+// 크롬 페이지: 실행이 모두 끝날 때까지 그대로다. 목록 자리에 "아직 그리지 않음"이 붙어 있다가 pg.go(t)에서 세 줄과 합계가 한 번에 그려진다 → 끝 시각
+const PG_07ANSA1=(A,o)=>{const m=A.m,z=m?11.2:13.4,hd=m?19:34,pg=PAGE7(A,{x:o.x,y:o.y,w:o.w,h:o.h,url:'hw2.html',items:[{id:'h1',k:'h1',tx:'주문 목록',size:m?12:15.5},{id:'tt',tx:'합계 0원',size:z,max:'합계 46500원'},...[0,1,2].map(i=>({id:'l'+i,tx:T_07ANSA1(i),size:z,off:1}))]}),I=pg.I,rh=(o.h-hd-(m?2:6))/5,Y=k=>-o.h/2+hd+(m?0:2)+rh*(k+.5);
+['h1','l0','l1','l2','tt'].forEach((k,i)=>{const n=I[k];n.v.y=Y(i);n.h=rh-2;if(m)n.v.x-=3});const bw=o.w-(m?9:18);pg.box=A.raw(A.rect(bw,rh*3-(m?3:5),{r:6,fill:'#f7fbff',st:'#9dbbd6',sw:m?1.4:2,dash:'6 5'}),0,Y(2),{},pg);pg.wn=A.note('아직 그리지 않음',0,Y(2),{size:m?11:13,fill:'#54657a'},pg);
+pg.go=t=>{A.hide(pg.wn,t-.05,.15);A.hide(pg.box,t+.05,.25);return pg.draw(t,{show:['l0','l1','l2'],set:[['tt','합계 46500원']]})};return pg};
 // 소리는 한 장면에 아홉 번까지. 중요한 것부터 고르고, 0.8초보다 가까운 것은 뺀다
 const SQ_07ANSA1=['ok','no','print','calc','save','name','find','move','zoom','tick'],SN_07ANSA1=f=>A=>{const q=[],s=A.snd;A.snd=(k,t)=>{if(k==='key')return s(k,t);if(t>=0)q.push([k,t]);return t};f(A);A.snd=s;const o=[];q.sort((a,b)=>SQ_07ANSA1.indexOf(a[0])-SQ_07ANSA1.indexOf(b[0])||a[1]-b[1]).forEach(x=>{if(o.length<9&&o.every(y=>Math.abs(y[1]-x[1])>=.8))o.push(x)});o.sort((a,b)=>a[1]-b[1]).forEach(x=>s(...x))};
 
@@ -956,10 +970,10 @@ t=A.say(3,e+1.35);R.line(10,t+.05,.6);const r=R.k.row(0),S='3개 합계: 28500�
 const fly=(p,x,u)=>{const d=PC7(A,p.s,p.ty,p.x,p.y,{size:z});A.show(d,u,.12);A.snd('move',u);A.fly(d,{x,y:r.y},u+.1,.85,m?14:44);return d};
 BX_07ANSA1(A,c,10,'`${prices.length}개 합계: ${total}원`','`${prices.length}개 합계: ${total}원`',t+.7);R.ring('total',t+1,{off:t+2.3});const d2=fly(R.at('total'),X(8,'28500')+(m?8:14),t+1.2);R.ring('len',t+2.6,{off:t+4});A.beat(R.a.ln,t+2.7,2,.14);A.snd('find',t+2.6);const d1=fly(R.a.lenp,X(0,'3')+(m?4:6),t+3.1);e=t+4.25;A.hide([d1,d2],e,.12);R.k.print(S,e);A.snd('print',e);const y=A.yes(r.x+A.len(S,kz,1)+(m?14:26),r.y,m?8:13);A.pop(y,e+.7);A.snd('ok',e+.7);A.beat(y,e+1.2,1,.12);A.wait(e+1.6)};
 
-// ── 문제 2 배치. 왼쪽 위 코드, 그 오른쪽 CPU와 크롬 페이지, 아래 메모리 판(order 배열과 total 칸 → 객체 세 개 ← 반복 판의 item, 아래에 <p> 요소). 휴대폰은 CPU와 페이지가 맨 아래
+// ── 문제 2 배치. 왼쪽 위 코드, 그 오른쪽 위 CPU, 그 아래 문서(DOM) 판과 크롬 페이지, 아래 메모리 판(order 배열과 total 칸 → 객체 세 개 ← 반복 판의 item, 아래에 <p> 요소). 휴대폰은 CPU, 문서(DOM), 크롬 페이지가 맨 아래. 반복하는 동안에는 문서(DOM)만 바뀌고 크롬 페이지는 그대로다
 const O_07ANSA1=[['텀블러','15000','2','30000'],['공책','1500','3','4500'],['에코백','12000','1','12000']],AD_07ANSA1=['1100','1200','1300'],T_07ANSA1=i=>`${O_07ANSA1[i][0]} ${O_07ANSA1[i][2]}개 ${O_07ANSA1[i][3]}원`,PA_07ANSA1=['5300','5310','5320'];
-const L2_07ANSA1=(A,o)=>{const m=A.m,C=A.C,N=m?o.nm:[10,12,13,15,16,17,19,20,22],bh=m?112:0,R=MAP(A,{lines:N.map(i=>C2_07ANSA1[i]),nums:N,title:'hw2.js',on:o.on,cpu:0,wide:1,side8:1,W1:510,band:226,ch:m?106:218,bh,
-mem:(A,R,a)=>{const H=a.bt-a.tp,x0=a.x0,tz=m?11:15,nz=m?11:15,w1=m?82:160,w3=m?130:284,ga=m?13:46,x3=a.x1-w3,x2=x0+w1+ga,w2=x3-ga-x2,th=m?43:68,h1=H-th-(m?5:9);R.X={};
+const L2_07ANSA1=(A,o)=>{const m=A.m,C=A.C,N=m?o.nm:[10,12,13,15,16,17,19,20,22],bh=m?112:0,R=MAP(A,{lines:N.map(i=>C2_07ANSA1[i]),nums:N,title:'hw2.js',on:o.on,cpu:0,wide:1,side8:1,W1:510,band:244,ch:m?106:236,bh,
+mem:(A,R,a)=>{const H=a.bt-a.tp,x0=a.x0,tz=m?11:15,nz=m?11:15,w1=m?82:160,w3=m?130:284,ga=m?13:46,x3=a.x1-w3,x2=x0+w1+ga,w2=x3-ga-x2,th=m?43:62,h1=H-th-(m?5:9);R.X={};
 R.a=R.X.arr=ARR7(A,{x:x0+w1/2,y:a.tp+h1/2,w:w1,h:h1,adr:'2900',v:AD_07ANSA1.map(s=>[s,'adr']),...(m?{t:null,iz:9.5}:{t:'order',tz:15})});
 const nh=nz*1.95;R.v.total=CELL7(A,{x:x0+w1/2,y:a.bt-(th-nh)/2,w:w1,h:th-nh,nm:'total',nz,v:['0','num']});
 const gp=m?4:8,oh=(H-gp*2)/3;R.o=O_07ANSA1.map((q,i)=>OBJ7(A,{adr:AD_07ANSA1[i],strip:1,...(m?{tz:10}:{t:'객체',tz:13}),p:[['name','"'+q[0]+'"','str'],['price',q[1],'num'],['count',q[2],'num']],x:x2+w2/2,y:a.tp+oh/2+i*(oh+gp),w:w2,h:oh}));
@@ -968,11 +982,10 @@ R.o.forEach(q=>{let x=q.hx-(m?5:2);['name','price','count'].forEach(k=>{const n=
 R.o.forEach((q,i)=>{const p=R.a.c[i].at(),w=R.a.c[i].w,y=q.box.y+Math.max(-oh/2+(m?9:16),Math.min(oh/2-(m?9:16),p.y-q.box.y));LNK7(A,{x:p.x+w/2+(m?2:4),y:p.y},{x:x2-(m?5:9),y})});
 // 반복 판과 <p> 요소
 const rh=m?68:104,ch=m?25:36,cw=m?[59,59]:[92,88,84],g=m?4:6,W=cw.reduce((s,v)=>s+v)+g*(cw.length-1);let x=-W/2;const cs=['item','amount','line'].slice(0,cw.length).map((n,i)=>{const q=[n,x+cw[i]/2,cw[i],ch];x+=cw[i]+g;return q});REP_07ANSA1(A,R,{x:x3+w3/2,y:a.tp+rh/2,w:w3,h:rh,t:o.t,c:cs,on:o.k!==undefined});
-R.c3={x:x3+w3/2,w:w3,h:m?54:76};R.c3.y=a.bt-R.c3.h/2-(m?8:12)}});
-R.k.el.remove();const cx=m?[4,196]:[530,180],px=m?[208,188]:[718,152],y0=m?436-bh:8,y1=m?436:226;R.u=CPUW(A,{x:cx[0]+cx[1]/2,y:(y0+y1)/2,w:cx[1]-(m?10:12),h:y1-y0-(m?10:12)});
-const z=m?11.3:14,pg=R.pg=PAGE7(A,{x:px[0]+px[1]/2,y:(y0+y1)/2,w:px[1],h:y1-y0,url:m?' ':'hw2.html',size:z,items:[...(m?[]:[{id:'h1',k:'h1',tx:'주문 목록'}]),...[0,1,2].map(i=>({id:'l'+i,tx:T_07ANSA1(i),off:1})),{id:'tt',tx:'합계 0원',max:'합계 46500원'}]});if(m){const y=-(y1-y0)/2+10.5;A.text('hw2.html',-px[1]/2+40,y,{size:11,w:700,fill:'#33475c',a:'start'},pg);A.text('주문 목록',px[1]/2-8,y,{size:11.5,w:800,a:'end'},pg)}R.line=(i,t,d)=>R.c.hl(i,t,d);
-// 목록의 줄이 늘어나면 합계가 아래로 내려간다
-const I=pg.I,Y=k=>k<3?I['l'+k].v.y:I.tt.y0;I.tt.y0=I.tt.v.y;const n0=o.k===undefined?0:o.k+1;I.tt.v.y=Y(n0);for(let i=0;i<n0;i++)I['l'+i].v.o=1;
+R.c3={x:x3+w3/2,w:w3,h:m?54:73};R.c3.y=a.bt-R.c3.h/2-(m?8:3)}});
+R.k.el.remove();R.line=(i,t,d)=>R.c.hl(i,t,d);R.J=[];R.clear=t=>{R.J.forEach(n=>A.to(n,{o:0},t,.25));R.J=[];return t+.25};
+const n0=o.k===undefined?0:o.k+1,bx=(l,r,t,b)=>({x:(l+r)/2,y:(t+b)/2,w:r-l,h:b-t}),y0=m?436-bh:102,y1=m?436:244,q=m?[[8,127],[135,281],[284,397]]:[[530,864],[524,714],[722,870]];
+R.u=CPUW(A,bx(...q[0],m?y0+5:14,m?y1-5:90));const D=R.dm=DM_07ANSA1(A,{...bx(...q[1],y0,y1),n0});R.pg=PG_07ANSA1(A,bx(...q[2],y0,y1));
 // item 칸에서 객체로 가는 화살표(왼쪽으로)
 let lk=null;R.go=(i,t,d=.5)=>{const p=R.at('item'),b=R.o[i].box,x1=p.x-R.v.item.w/2-(m?2:4),x2=b.x+b.w/2+(m?5:9),lo=m?9:16,y2=b.y+Math.max(-b.h/2+lo,Math.min(b.h/2-lo,p.y-b.y)),h=(x1-x2)*.5,l=lk=A.line(`M${x1} ${p.y}C${x1-h} ${p.y} ${x2+h} ${y2} ${x2} ${y2}`,{c:'#ffe08a',w:m?3:5,head:1,hs:m?3.6:3.4});if(t>=0){l.v.o=0;A.to(l,{o:1},t,.05);A.draw(l,t,d);A.snd('move',t)}return t+d};
 R.off=t=>{if(lk)A.to(lk,{o:0},t,.2);if(R.ll)A.to(R.ll,{o:0},t,.2)};
@@ -981,8 +994,8 @@ R.el=(i,t)=>{const b=R.c3,g=A.g(b.x,b.y),tz=m?12.5:17,hd=m?22:30,y=-b.h/2+hd/2+(
 g.ring=(u,q={})=>{const r=A.raw(A.rect(b.w+(m?5:8),b.h+(m?5:8),{r:9,fill:'none',st:C.y,sw:m?3.5:5}),0,0,{o:0},g);A.to(r,{o:1},u,.2);if(q.off)A.hide(r,q.off,.2);return r};if(t>=0){A.pop(g,t);A.snd('name',t)}
 // line 칸에서 요소로 내려가는 화살표(PC)
 if(!m){const p=R.v.line.v,rx=R.rep.v.x+p.x,ry=R.rep.v.y+p.y+R.v.line.h/2+3,l=R.ll=A.line(`M${rx} ${ry}V${b.y-b.h/2-8}`,{c:'#ffe08a',w:5,head:1,hs:3});if(t>=0){l.v.o=0;R.rep.cell('line',t+.2);R.put('line',PA_07ANSA1[i],'adr',t+.4);A.to(l,{o:1},t+.55,.05);A.draw(l,t+.55,.3)}else R.put('line',PA_07ANSA1[i],'adr')}return g};
-// 요소가 list에 들어가고 페이지에 줄이 나온다 → 도착 시각
-R.add=(i,t,d=.6)=>{const p=R.X.pt.at(),n=I['l'+i],q=WP7(n),w=A.len(T_07ANSA1(i),n.sz,0,500),f=A.data(T_07ANSA1(i),'str',p.x,p.y,{size:m?11.5:15});A.show(f,t,.08);A.snd('move',t);A.to(I.tt,{y:Y(i+1)},t+.1,d-.1);const e=A.fly(f,{x:q.x-n.w/2+w/2,y:q.y},t+.05,d,m?-10:30);A.hide(f,e,.12);A.show(n,e,.12);A.snd('print',e);const b=A.raw(A.rect(n.w+6,n.h,{r:6,fill:C.yb,st:C.y,sw:2}),0,0,{o:0},n);n.el.insertBefore(b.el,n.el.firstChild);A.to(b,{o:1},e,.12);A.hide(b,e+.8,.3);return e};
+// 요소가 문서(DOM)의 list 안에 이어진다. 크롬 페이지는 그대로다 → 도착 시각
+R.add=(i,t,d=.6)=>{const p=R.X.pt.at(),n=D.l[i],q=WP7(n),w=A.len(T_07ANSA1(i),n.sz,0,700),f=A.data(T_07ANSA1(i),'str',p.x,p.y,{size:m?11.5:15});A.show(f,t,.08);A.snd('move',t);A.to(D.tt,{y:D.Y(i+2)},t+.1,d-.1);const e=A.fly(f,{x:q.x+n.x0+w/2,y:q.y},t+.05,d,m?-10:30);A.hide(f,e,.12);A.show(n,e,.12);A.show(n.ln,e,.05);A.draw(n.ln,e,.3);A.snd('save',e);n.ring(e,{off:e+.8});return e};
 if(o.k!==undefined){const i=o.k,q=O_07ANSA1[i];R.put('item',AD_07ANSA1[i],'adr');R.put('amount',q[3],'num');R.go(i,-1);R.el(i,-1);R.put('pt','"'+T_07ANSA1(i)+'"','str')}
 return R};
 
@@ -991,18 +1004,19 @@ SC.sb=A=>{const m=A.m,C=A.C,R=L2_07ANSA1(A,{on:m?undefined:10,nm:NB_07ANSA1,t:N_
 // 1째 말: item 칸에 첫 번째 객체의 메모리 주소
 R.line(12,.1,.3);rp.start(N_07ANSA1[0],.35);rp.cell('item',.6);let e=R.store('item','a0',1.05,{d:.75})-.4;e=R.go(0,e+.25,.5);R.o[0].ring(e,{off:e+1.2});A.snd('find',e);A.beat(R.v.item,e+.3,1,.07);A.wait(e+1.2);
 // 2째 말: 가격과 개수를 곱해서 amount에
-let t=A.say(2,e+1.35);R.line(13,t,.3);const q=R.op({l:'o0.price',op:'×',r:'o0.count',res:'30000',ty:'num'},t+.35);rp.cell('amount',q.res+.35);e=R.store('amount',R.last,q.res+.7,{d:.75});R.ring('amount',e-.3,{off:e+.9});A.beat(R.v.amount,e+.2,1,.08);A.wait(e+1);
-// 3째 말: 요소를 만들고, 글자를 쓰고, 넣는다
-t=A.say(3,e+1.1);R.clear(t);R.line(15,t,.25);R.el(0,t+.15);R.line(16,t+1.05,.25);const s=c.tok(16,'`${item.name} ${item.count}개 ${amount}원`');e=R.store('pt',{x:s.x,y:s.y,s:'"'+T_07ANSA1(0)+'"',ty:'str'},t+1.2,{d:.65})-.4;R.line(17,e+.3,.25);R.X.p.ring(e+.45,{off:e+1.5});e=R.add(0,e+.6,.7);const y=WP7(R.pg.I.l0);A.beat(R.pg.I.l0,e+.3,1,.05);A.wait(e+1.1)};
+let t=A.say(2,e+1.35);R.line(13,t,.3);const q=OP_07ANSA1(A,R,{l:'o0.price',op:'×',r:'o0.count',res:'30000'},t+.35);rp.cell('amount',q.res+.35);e=R.store('amount',R.last,q.res+.7,{d:.75});R.ring('amount',e-.3,{off:e+.9});A.beat(R.v.amount,e+.2,1,.08);A.wait(e+1);
+// 3째 말: 요소를 만들고, 글자를 쓰고, 문서(DOM)의 list에 넣는다. 크롬 페이지는 그대로다
+t=A.say(3,e+1.1);R.clear(t);R.line(15,t,.25);R.el(0,t+.15);R.line(16,t+1.05,.25);const s=c.tok(16,'`${item.name} ${item.count}개 ${amount}원`');e=R.store('pt',{x:s.x,y:s.y,s:'"'+T_07ANSA1(0)+'"',ty:'str'},t+1.2,{d:.65})-.4;R.line(17,e+.3,.25);R.X.p.ring(e+.45,{off:e+1.5});e=R.add(0,e+.6,.7);A.beat(R.dm.l[0],e+.3,1,.05);A.beat(R.pg.wn,e+.65,1,.07);A.wait(e+1.1)};
 
-SC.sc=A=>{const m=A.m,C=A.C,R=L2_07ANSA1(A,{on:17,nm:NC_07ANSA1,t:N_07ANSA1[0],k:0}),c=R.c,rp=R.rep,tt=R.pg.I.tt,tx=(s,u)=>A.len(s,tt.sz,0,500);
-// 1째 말: total에도 더한다. 페이지는 아직 0
-R.line(19,.1,.35);const q=R.op({l:'total',op:'+',r:'amount',res:'30000',ty:'num'},.3);let e=R.store('total',R.last,q.res+.3,{d:.7});R.ring('total',e-.4,{off:e+1});const p=WP7(tt),w0=tx('합계 0원'),n=A.note('아직 0',0,p.y,{size:m?11.5:14.5,fill:C.red});n.v.x=p.x-tt.w/2+w0+(m?9:11)+n.w/2;const r=A.raw(A.rect(w0+(m?7:10),m?18:26,{r:6,fill:'none',st:C.y,sw:m?2.6:4}),-tt.w/2+w0/2,0,{o:0},tt);A.to(r,{o:1},e+.1,.2);A.pop(n,e+.25);A.snd('find',e+.25);A.beat(n,e+.8,1,.1);
+SC.sc=A=>{const m=A.m,C=A.C,R=L2_07ANSA1(A,{on:17,nm:NC_07ANSA1,t:N_07ANSA1[0],k:0}),c=R.c,rp=R.rep,D=R.dm,tt=D.tt,tx=s=>A.len(s,tt.sz,0,700);
+// 1째 말: total에도 더한다. 문서(DOM)와 페이지의 합계는 아직 0
+R.line(19,.1,.35);const q=OP_07ANSA1(A,R,{l:'total',op:'+',r:'amount',res:'30000'},.3);let e=R.store('total',R.last,q.res+.3,{d:.7});R.ring('total',e-.4,{off:e+1});const p=WP7(tt),w0=tx('합계 0원'),n=A.note('아직 0',0,p.y,{size:m?11:13.4,fill:C.red});n.v.x=p.x+tt.x0+w0+(m?6:9)+n.w/2;const r=A.raw(A.rect(w0+(m?5:8),tt.h,{r:6,fill:'none',st:C.y,sw:m?2.4:3.4}),tt.x0+w0/2,0,{o:0},tt);A.to(r,{o:1},e+.1,.2);R.pg.ring('tt',e+.5,{off:e+1.65});A.pop(n,e+.25);A.snd('find',e+.25);A.beat(n,e+.8,1,.1);
 // 2째 말: 두 번째, 세 번째 반복
 let t=A.say(2,e+1.75);A.hide([n,r],t,.15);const sums=['30000','34500','46500'];
-[1,2].forEach(i=>{const o=O_07ANSA1[i];R.line(20,t,.12);R.clear(t);R.off(t);A.to(R.X.p,{o:0},t+.05,.2);rp.end(t+.02);const u=t+.62;R.line(12,u-.3,.25);rp.start(N_07ANSA1[i],u);rp.cell('item',u+.05);const v=R.store('item','a'+i,u+.1,{d:.35})-.4;R.go(i,v+.05,.3);R.o[i].ring(v+.25,{off:v+1.1});R.line(13,v+.3,.15);A.to(R.v.amount,{o:1},v+.35,.1);R.put('amount',o[3],'num',v+.45);R.el(i,v+.5);if(R.c.L.length>6)R.line(15,v+.5,.1);R.put('pt','"'+T_07ANSA1(i)+'"','str',v+.75);R.line(17,v+.75,.1);const a=R.add(i,v+1,.4);R.line(19,a,.12);const cl=CP_07ANSA1(A,R.u,m?[[`${o[1]} × ${o[2]} = ${o[3]}`,v+.3],[`${sums[i-1]} + ${o[3]} = ${sums[i]}`,a]]:[[`${o[1]} × ${o[2]}`,v+.3],[`= ${o[3]}`,v+.4],[`${sums[i-1]} + ${o[3]}`,a],[`= ${sums[i]}`,a+.1]]);A.hide(cl,a+(i<2?.65:.9),.15);R.put('total',sums[i],'num',a+.15);R.ring('total',a+.1,{off:a+.55});A.snd('save',a+.15);t=a+.65});
-// 3째 말: 반복이 끝난 다음 페이지에 한 번 쓴다
-t=A.say(3,t+.1);R.line(20,t,.3);R.clear(t);R.off(t+.3);rp.end(t+.35);R.line(22,t+1.2,.35);R.ring('total',t+1.5,{off:t+2.9});const f=R.at('total'),s0=A.len('합계 ',tt.sz,0,500),y3=WP7(tt),d=A.data('46500','num',f.x,f.y,{size:m?12:16});A.show(d,t+1.7,.1);A.snd('move',t+1.7);e=A.fly(d,{x:y3.x-tt.w/2+s0+tx('46500')/2,y:WP7(R.pg).y+tt.y0},t+1.75,.95,m?-14:40);A.hide(d,e,.15);R.pg.set('tt','합계 46500원',e);A.snd('print',e);const y=A.yes(y3.x-tt.w/2+tx('합계 46500원')+(m?13:16),WP7(R.pg).y+tt.y0,m?8:11);A.pop(y,e+.7);A.snd('ok',e+.7);A.beat(y,e+1.2,1,.12);A.wait(e+1.7)};
+[1,2].forEach(i=>{const o=O_07ANSA1[i];R.line(20,t,.12);R.clear(t);R.off(t);A.to(R.X.p,{o:0},t+.05,.2);rp.end(t+.02);const u=t+.62;R.line(12,u-.3,.25);rp.start(N_07ANSA1[i],u);rp.cell('item',u+.05);const v=R.store('item','a'+i,u+.1,{d:.35})-.4;R.go(i,v+.05,.3);R.o[i].ring(v+.25,{off:v+1.1});R.line(13,v+.3,.15);A.to(R.v.amount,{o:1},v+.35,.1);R.put('amount',o[3],'num',v+.45);R.el(i,v+.5);if(R.c.L.length>6)R.line(15,v+.5,.1);R.put('pt','"'+T_07ANSA1(i)+'"','str',v+.75);R.line(17,v+.75,.1);const a=R.add(i,v+1,.4);R.line(19,a,.12);const cp=(x,y,k)=>CP_07ANSA1(A,R.u,m?[[x,k],['= '+y,k+.1]]:[[x+' = '+y,k]]),c1=cp(`${o[1]} × ${o[2]}`,o[3],v+.3),cl=cp(`${sums[i-1]} + ${o[3]}`,sums[i],a);A.hide(c1,a-.12,.1);A.hide(cl,a+(i<2?.65:.9),.15);R.put('total',sums[i],'num',a+.15);R.ring('total',a+.1,{off:a+.55});A.snd('save',a+.15);t=a+.65});
+// 3째 말: 반복이 끝난 다음 문서(DOM)의 합계에 한 번 쓴다. 실행이 모두 끝나면 크롬 페이지가 한 번에 그려진다
+t=A.say(3,t+.1);R.line(20,t,.25);R.clear(t);R.off(t+.2);rp.end(t+.2);R.line(22,t+.8,.3);R.ring('total',t+1,{off:t+2.2});const f=R.at('total'),s0=tx('합계 '),d=A.data('46500','num',f.x,f.y,{size:m?12:16});A.show(d,t+1.15,.1);A.snd('move',t+1.15);e=A.fly(d,{x:p.x+tt.x0+s0+tx('46500')/2,y:WP7(D).y+D.Y(4)},t+1.2,.85,m?-14:40);A.hide(d,e,.12);D.set('합계 46500원',e);tt.ring(e,{off:e+1});A.snd('save',e);
+const y22=c.tok(22,'totalText').y,en=A.note('실행 끝',0,y22,{size:m?11:14});en.v.x=c.v.x+c.w/2-en.w/2-(m?6:10);A.pop(en,e+.35);const g=R.pg.go(e+.65),pt=R.pg.I.tt,b=WP7(pt),y=A.yes(b.x-pt.w/2+A.len('합계 46500원',pt.sz,0,500)+(m?12:16),b.y,m?7.5:10);A.pop(y,g);A.snd('ok',g);A.beat(y,g+.45,1,.12);A.wait(g+1)};
 ['rb','rc','sb','sc'].forEach(k=>{SC[k]=SN_07ANSA1(SC[k])});
 
 // 7일차 과제 풀이 문제 3: tb(createCard가 카드 요소를 만들어 돌려준다) tc(재고가 0이면 품절) td(재고가 있을 때만 count에 1을 더한다). 이름은 모두 07ANSA2로 끝난다
