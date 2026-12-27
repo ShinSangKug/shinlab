@@ -281,6 +281,9 @@ body:has(main>section:not([hidden]) .sim.man:not(.end)) #nx{background:#fff;colo
 /* 낮은 노트북 화면: 값을 눌러 보는 화면이 "다음" 단추 밑으로 내려가지 않게 */
 @media(min-width:861px) and (max-height:760px){main>section .side .pc{margin-top:6px;padding-block:10px}main>section .side .why{margin-top:4px;min-height:0}}
 @media(min-width:861px) and (max-height:660px){main>section .side .pc{line-height:1.4;font-size:15px;padding-block:8px}main>section .side .sb button{padding-block:6px}}
+/* 낮은 노트북 화면: 너비를 눌러 보는 화면의 긴 코드가 "이전" 단추 밑으로 내려가지 않게 */
+@media(min-width:861px) and (max-height:760px){.wsw .side>.pc{margin-top:8px;font-size:14px;line-height:1.42;padding-block:8px}.wsw .side>.why{margin-top:4px;font-size:1rem;min-height:0}.wsw .side .sb button{padding-block:6px}}
+@media(min-width:861px) and (max-height:660px){.wsw .side>.pc{font-size:12.5px;line-height:1.32;padding-block:6px}.wsw .side .sb button{padding-block:3px}.wsw .side>h3{margin-block:0 4px}}
 /* 움직이는 장면과 소리 단추. 이 종류를 쓰는 날에만 들어간다 */
 #sb{white-space:nowrap}
 .k-ani{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:22px;background:linear-gradient(#fff,#f5fbff)}
@@ -307,6 +310,9 @@ body:has(main>section:not([hidden]) .sim.man:not(.end)) #nx{background:#fff;colo
 @media(max-width:860px){.k-ani .opts{display:flex;flex-wrap:wrap;gap:8px}.k-ani .opts button{flex:1 1 auto;min-height:48px;padding:6px 12px;font-size:1.02rem;text-align:center}}
 .vt td code{white-space:nowrap}
 .pgw{flex:1;min-height:calc(var(--u)*9);display:flex;flex-direction:column;border:2px solid #9dbbd6;border-radius:8px;overflow:hidden;background:#fff}.pgw>p{margin:0;padding:5px 14px;background:#e3edf9;color:#33475c;font-weight:700;font-size:calc(var(--u)*.98)}.pgb{flex:1;position:relative;display:grid;place-items:center;color:#54657a;font-size:calc(var(--u)*1)}.pgb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}.pgb:has(iframe) span{visibility:hidden}.self .cn[hidden],.pgw[hidden]{display:none}@media(max-width:860px){.pgw{min-height:190px}}
+/* 낮은 노트북 화면: 문제 화면의 풀이 글이 아래 단추에 가리지 않게 */
+@media(min-width:861px) and (max-height:760px){.k-ani .say:has(.opts){gap:9px}.k-ani .say:has(.opts) h2{font-size:calc(var(--u)*1.38);line-height:1.42}.k-ani .say:has(.opts) .opts{gap:7px}.k-ani .say:has(.opts) .opts button{min-height:42px;padding-block:3px}.k-ani .say:has(.opts) .why{line-height:1.45;font-size:calc(var(--u)*1.04)}}
+@media(min-width:861px) and (max-height:660px){.k-ani .say:has(.opts){gap:6px}.k-ani .say:has(.opts) h2{font-size:calc(var(--u)*1.22);line-height:1.36}.k-ani .say:has(.opts) .opts{gap:5px}.k-ani .say:has(.opts) .opts button{min-height:36px;padding-block:1px}.k-ani .say:has(.opts) .why{line-height:1.36;font-size:calc(var(--u)*.98)}}
 /* 쓴 HTML이나 CSS를 진짜로 그려서 채점하는 혼자 쓰기(self의 web). 이 문제가 있는 날에만 들어간다 */
 .hed{flex:1;min-height:0;display:flex;border:2px solid #9dbbd6;border-radius:3px;background:#fbfdff;overflow:hidden}.hed:focus-within{border-color:#0b5fc0;box-shadow:0 0 0 2px #0b5fc0}
 .hgt{flex:none;min-width:2.6em;padding:14px 8px 14px 6px;text-align:right;font:calc(var(--u)*1.12)/1.7 var(--mono);background:#eaf2fa;color:#4b5d70;overflow:hidden;user-select:none}.hgt span{display:block;border-radius:3px;padding:0 3px}.hgt .on{background:#b3261e;color:#fff;font-weight:700}
@@ -5896,7 +5902,7 @@ type:(n,s,t,d,q='key')=>{const L=[...s];if(q)for(let i=0,c=Math.min(L.length,Mat
 // 숫자 세기
 count:(n,a,b,t,d,f=v=>v)=>{const two=n.tw;n.tw=1;return A.fn(t,d,p=>{if(p>0||!two)n.tx.textContent=f(Math.round(a+(b-a)*p))})},
 // 선: draw 값(dr) 0→1 이면 그려진다. o: c 색, w 굵기, head 화살촉, dash
-line:(d,o={},p)=>{const n=A.g(0,0,o,p),c=o.c||C.navy,id='ah'+(++uid);n.raw((o.head?`<marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="${o.hs||4.2}" markerHeight="${o.hs||4.2}" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`:'')+`<path d="${d}" fill="none" stroke="${c}" stroke-width="${o.w||4}" stroke-linecap="round" stroke-linejoin="round"/>`);n.path=n.el.querySelector(':scope>path');n.plen=n.path.getTotalLength();n.mk=o.head?`url(#${id})`:'';return n},
+line:(d,o={},p)=>{const n=A.g(0,0,o,p),c=o.c||C.navy,id='ah'+(++uid);n.raw((o.head?`<marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="${o.hs||4.2}" markerHeight="${o.hs||4.2}" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`:'')+`<path d="${d}" fill="none" stroke="${c}" stroke-width="${o.w||4}" stroke-linecap="round" stroke-linejoin="round"/>`);n.path=n.el.querySelector(':scope>path');n.plen=n.path.getTotalLength();n.mk=o.head?`url(#${id})`:'';n.dash=o.dash===1?'8 8':o.dash||'';if(n.dash)n.path.setAttribute('stroke-dasharray',n.dash);return n},
 draw:(n,t,d=.6)=>{if(!n.k.dr)n.v.dr=0;return A.to(n,{dr:1},t,d)},
 // 화면 이동: (x,y)를 가운데에 두고 z배로 본다
 cam:(x,y,z,t,d=1.2,e='io')=>A.to(A.world,{x:W/2-x*z,y:H/2-y*z,s:z},t,d,e),
@@ -8013,7 +8019,7 @@ return{P}};
 
 const PX=/(^|[\s(,])(\d*\.?\d+)(?![\w.%])/g,ok=(p,v)=>CSS.supports(p,v);
 // 크롬이 읽지 못하는 값에 알맞은 안내
-const vh=(p,v)=>{const w=v.replace(/(\d)\s+(px|rem|em|%|fr|vw|vh)(?![\w-])/g,'$1$2');if(w!==v&&ok(p,w))return'숫자와 단위를 붙여 쓰세요: '+Q(w)+'.';const x=v.replace(PX,(m,a,n)=>+n?a+n+'px':m);if(x!==v&&ok(p,x))return'숫자 뒤에 단위 `px`가 없습니다: '+Q(v)+'.';if(/^[0-9a-f]{3,8}$/i.test(v)&&ok(p,'#'+v))return'색 코드의 맨 앞에 `#`이 없습니다: '+Q(v)+'.';if(/^#/.test(v))return'색 코드는 `#` 뒤에 숫자(0~9)와 영어(a~f)를 여섯 개 씁니다: '+Q(v)+'.';if(/^["'].*["']$/.test(v)&&ok(p,v.slice(1,-1)))return'이 값에는 따옴표를 쓰지 않습니다: '+Q(v)+'.';const c=v.replace(/,/g,' ');if(c!==v&&ok(p,c))return'값 사이에 쉼표를 쓰지 않고 한 칸 띄웁니다: '+Q(v)+'.';const r=v.replace(/repeat\(\s*(\S+)\s+/g,'repeat($1, ');if(r!==v&&ok(p,r))return'괄호 안에 쉼표 `,`가 없습니다: '+Q(v)+'.';
+const vh=(p,v)=>{const w=v.replace(/(\d)\s+(px|rem|em|%|fr|vw|vh)(?![\w-])/g,'$1$2');if(w!==v&&ok(p,w))return'숫자와 단위를 붙여 쓰세요: '+Q(w)+'.';const x=v.replace(PX,(m,a,n)=>+n?a+n+'px':m);if(x!==v&&ok(p,x))return/^(max-|min-)?(width|height)$/.test(p)?'숫자 뒤에 단위가 없습니다: '+Q(v)+'. 할 일에 적힌 단위(`px`나 `%`)를 붙여 쓰세요.':'숫자 뒤에 단위 `px`가 없습니다: '+Q(v)+'.';if(/^[0-9a-f]{3,8}$/i.test(v)&&ok(p,'#'+v))return'색 코드의 맨 앞에 `#`이 없습니다: '+Q(v)+'.';if(/^#/.test(v))return'색 코드는 `#` 뒤에 숫자(0~9)와 영어(a~f)를 여섯 개 씁니다: '+Q(v)+'.';if(/^["'].*["']$/.test(v)&&ok(p,v.slice(1,-1)))return'이 값에는 따옴표를 쓰지 않습니다: '+Q(v)+'.';const c=v.replace(/,/g,' ');if(c!==v&&ok(p,c))return'값 사이에 쉼표를 쓰지 않고 한 칸 띄웁니다: '+Q(v)+'.';const r=v.replace(/repeat\(\s*(\S+)\s+/g,'repeat($1, ');if(r!==v&&ok(p,r))return'괄호 안에 쉼표 `,`가 없습니다: '+Q(v)+'.';
 for(const[t]of v.matchAll(/[a-z][a-z-]*/gi)){if(KW.includes(t.toLowerCase()))continue;const g=KW.filter(k=>dist(t.toLowerCase(),k)<=2&&ok(p,v.replace(t,k))).sort((a,b)=>dist(t,a)-dist(t,b))[0];if(g)return'값의 글자가 다릅니다: '+Q(t)+'. '+Q(g)+'인지 보세요.'}return'크롬이 읽지 못하는 값입니다: '+Q(sh(v))+'.'};
 const lintC=(src,dom,L0=0)=>{const{P,add}=bag(src,L0),soft=[],miss=[];let m0;let s=src.replace(/\/\*[\s\S]*?\*\//g,blank);const un=s.indexOf('/*');if(un>=0){add(1,un,'%에서 연 주석이 닫히지 않았습니다. 주석의 끝에는 `*/`를 씁니다.');return{P,soft,miss}}
 const m=s.replace(/"[^"\n]*"|'[^'\n]*'/g,x=>x[0]+'_'.repeat(x.length-2)+x[0]);
