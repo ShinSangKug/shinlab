@@ -290,6 +290,8 @@ section:not(.aok) .ao,.aok .qo{display:none}
 .dlg .pad{text-align:center;padding:14px 18px}.ckl{list-style:none;margin:0;padding:0;text-align:left;font-size:1.02rem;line-height:1.45}.ckl li{padding:3px 0 3px 1.5em;text-indent:-1.5em}
 .sbar{width:min(520px,100%);display:grid;grid-template-columns:auto auto 1fr;gap:6px 12px;align-items:center;font-size:1.05rem;border-top:1px solid var(--ln);padding-top:16px}.sbar span{color:var(--m)}.sbar i{grid-column:1/-1;height:16px;border:1px solid #9aa5b1;background:#eef1f4;position:relative;overflow:hidden}.sbar i::after{content:"";position:absolute;inset:0;background:#1fa045;transform-origin:left;animation:sbar 4s linear infinite}@keyframes sbar{from{transform:scaleX(0)}80%,to{transform:scaleX(1)}}@media(prefers-reduced-motion:reduce){.sbar i::after{animation:none;transform:scaleX(.6)}}
 .more p .bk{margin-top:4px;min-height:44px;padding:6px 18px;border:1px solid var(--a);border-radius:4px;background:#fff;color:var(--a);font-weight:700}
+@media(max-width:860px){.ckl{font-size:.88rem;line-height:1.35}.ckl li{padding:2px 0 2px 1.5em}.dlg:has(.ckl) .pad{gap:8px;padding:8px 14px;font-size:1.25rem}.dlg:has(.ckl) .ft2{padding-block:8px}.dlg:has(.ckl){flex:none;min-height:max-content}}
+.dlg:has(.ckl) .pad{gap:8px;padding-block:8px}@media(min-width:861px) and (max-height:690px){.dlg:has(.ckl) .ckl{font-size:.98rem;line-height:1.3}.dlg:has(.ckl) .ckl li{padding-block:1px}.dlg:has(.ckl) .ft2{padding-block:8px}}@media(max-width:860px){.dlg .pad{gap:12px}.dlg .ft2{padding-block:10px}}
 /* 움직이는 장면과 소리 단추. 이 종류를 쓰는 날에만 들어간다 */
 #sb{white-space:nowrap}
 .k-ani{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:22px;background:linear-gradient(#fff,#f5fbff)}
