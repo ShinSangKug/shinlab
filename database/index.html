@@ -4131,4 +4131,169 @@ function keepField(){const e=field();if(!e){body.classList.remove('fieldEditing'
 function later(){cancelAnimationFrame(frame);clearTimeout(delay);frame=requestAnimationFrame(keepField);delay=setTimeout(keepField,200)}
 document.addEventListener('focusin',later);document.addEventListener('focusout',later);window.addEventListener('resize',later);window.visualViewport?.addEventListener('resize',later);
 })();
+</script><style>
+#soloGuide{max-width:560px;margin:16px auto 4px;text-align:left;background:#fff;border:1px solid #cbd9e8;border-radius:14px;padding:14px 18px;color:#24344d;font-size:16px;line-height:1.55}
+#soloGuide b{font-size:17px}#soloGuide ul{margin:8px 0;padding-left:20px}#soloGuide li{margin:4px 0}
+#soloProgress{margin:8px 0 0;font-weight:700;color:#1763bd}
+#resumeBtn{margin-left:10px;font-size:18px;padding:13px 20px;border:2px solid #1763bd;border-radius:12px;background:#e6f1ff;color:#0b4d94;font-weight:800;cursor:pointer}
+#tocProgress{margin:10px 0;padding:12px 16px;background:#eef5ff;border:1px solid #b6cce4;border-radius:10px;font-size:16px;color:#184873}
+#tocResume{margin-left:8px;padding:7px 14px;border:0;border-radius:9px;background:#1763bd;color:#fff;font-weight:800;cursor:pointer}
+.tocSeen{color:#137333;font-weight:800}
+.termTap{border-bottom:2px dotted #1763bd;color:inherit;cursor:pointer;font-weight:700}
+.termTap:focus{outline:2px solid #1763bd;outline-offset:2px}
+#termPop{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:100000;width:min(92vw,480px);background:#fff;border:2px solid #1763bd;border-radius:16px;box-shadow:0 14px 40px #142e5140;padding:18px 20px;color:#162641}
+#termPop b{font-size:20px}#termPop p{font-size:17px;line-height:1.6;margin:8px 0 12px}
+#termPopClose{padding:10px 22px;border:0;border-radius:10px;background:#1763bd;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+</style>
+<script>
+(function(){
+'use strict';
+var TERMS={"PK": "기본키. 한 행을 구별하는 대표 번호입니다.", "FK": "외래키. 다른 표의 기본키를 가리키는 값입니다.", "기본키": "대표로 선택한 후보키. PK라고도 씁니다.", "외래키": "다른 표의 기본키를 가리키는 값. FK라고도 씁니다.", "NULL": "값이 아직 없거나 모른다는 표시. 0이나 빈 글자와 다릅니다.", "JOIN": "번호가 맞는 행끼리 두 표를 연결해 함께 보는 방법입니다.", "INNER JOIN": "양쪽에 모두 맞는 행만 결과에 넣는 조인입니다.", "LEFT JOIN": "왼쪽 표의 행은 모두 남기고, 맞는 오른쪽 행이 없으면 NULL로 채웁니다.", "GROUP BY": "같은 값을 가진 행끼리 묶는 절입니다.", "HAVING": "묶은 뒤 그룹에 조건을 거는 절입니다.", "트랜잭션": "함께 성공하거나 함께 취소되어야 하는 작업 묶음입니다.", "반정규화": "성능 등을 위해 정규화된 구조를 의도적으로 합치거나 중복을 허용하는 설계입니다. 이 교안 본문에는 없어 시험 전 따로 확인해야 합니다.", "ERD": "엔터티와 관계를 그린 그림(Entity Relationship Diagram)입니다.", "엔터티": "관리할 대상의 종류. 회원, 상품, 주문이 엔터티입니다.", "속성": "대상을 설명하는 정보 항목. 회원의 이름·이메일이 속성입니다.", "식별자": "한 행을 다른 행과 구별하는 값 또는 값의 조합입니다.", "후보키": "기본키가 될 수 있는 최소한의 유일한 키입니다.", "슈퍼키": "유일하지만 필요 없는 항목이 섞일 수 있는 키입니다.", "복합키": "두 개 이상의 값을 묶어 한 행을 구별하는 키입니다.", "함수 종속": "A를 알면 B가 하나로 정해지는 규칙. A → B로 씁니다.", "서브쿼리": "SQL 안에 들어간 또 하나의 SQL입니다.", "인라인 뷰": "FROM 안에 임시 결과 표처럼 넣은 서브쿼리입니다.", "윈도우 함수": "행을 줄이지 않고 각 행에 순위나 누적값 같은 계산을 붙이는 함수입니다.", "집계 함수": "여러 행을 하나의 값으로 계산하는 함수. COUNT, SUM, AVG 등입니다.", "DISTINCT": "조회 결과에서 중복된 조합을 한 번만 보여줍니다.", "UNIQUE": "중복을 허용하지 않는 제약입니다.", "CHECK": "값이 지켜야 할 조건을 정하는 제약. 예: stock >= 0.", "DEFAULT": "값을 생략했을 때 자동으로 들어가는 기본값입니다.", "COMMIT": "트랜잭션 변경을 확정합니다.", "ROLLBACK": "아직 확정하지 않은 트랜잭션 변경을 취소합니다.", "DML": "데이터를 조회·추가·수정·삭제하는 SQL 분류입니다.", "DDL": "표 같은 구조를 만들고 바꾸고 지우는 SQL 분류입니다.", "DCL": "권한을 주고 회수하는 SQL 분류입니다.", "ACID": "원자성·일관성·격리성·지속성, 트랜잭션이 지켜야 할 네 성질입니다.", "원자값": "한 칸에 들어간 값 하나입니다. 더 나누지 않습니다.", "부분 종속": "복합키의 일부만 알아도 값이 정해지는 경우입니다.", "이행 종속": "다른 값을 거쳐 값이 정해지는 경우입니다.", "인스턴스": "엔터티에 속한 실제 한 건. 회원번호 101인 민지 한 명이 인스턴스입니다.", "도메인": "그 칸에 들어갈 수 있는 값의 범위와 뜻. 가격은 0 이상의 정수 같은 규칙입니다.", "자료형": "값을 어떤 형식으로 저장할지 정한 것. INT는 정수, VARCHAR는 문자입니다.", "DBMS": "데이터베이스를 관리하는 프로그램. 이 교안에서는 MySQL입니다.", "정규화": "표 하나에 여러 가지 정보가 섞여 생기는 중복과 오류를 줄이려고, 표를 나누어 정리하는 방법입니다. (교안 4장에서 배웁니다)"};
+var SEEN_KEY='shinlab-db-seen-v1';
+function loadSeen(){try{var d=JSON.parse(localStorage.getItem(SEEN_KEY)||'null');if(d&&Array.isArray(d.seen))return d;}catch(e){}return{seen:[],last:0};}
+function saveSeen(d){try{localStorage.setItem(SEEN_KEY,JSON.stringify(d));}catch(e){}}
+var state=loadSeen();
+/* 기존 저장 위치가 있으면 이어보기 후보로 사용 */
+try{var prev=JSON.parse(localStorage.getItem('shinmall-lesson-position-v1')||'null');if(prev&&prev.scene>1&&!state.last)state.last=prev.scene;}catch(e){}
+function total(){try{return readerSections.length||191;}catch(e){return 191;}}
+function currentScene(){try{var i=readerSections.findIndex(function(s){return !s.hidden;});return i>=0?i+1:0;}catch(e){var n=Number(location.hash.slice(1));return n>=1?n:0;}}
+function pct(){return Math.round(state.seen.length/Math.max(total(),1)*100);}
+
+/* 1. 혼자 보는 법 안내 (입장 화면) */
+var guide=document.createElement('div');guide.id='soloGuide';
+guide.innerHTML='<b>혼자 보는 법</b><ul>'
++'<li>전체 <b>191화면</b>이에요. 하루 20화면씩 보면 <b>약 10일</b>이면 끝나요.</li>'
++'<li>처음부터 다 이해하려고 하지 마세요. 막히면 <b>표시해 두고 다음으로 넘어가세요.</b></li>'
++'<li>음성은 위쪽 소리 단추로 <b>끌 수 있어요.</b> 글로만 봐도 돼요.</li>'
++'<li>어려운 말은 <b>눌러 보면</b> 쉬운 뜻이 떠요.</li>'
++'<li>보던 곳은 자동으로 저장돼요. 다시 열면 <b>이어서 보기</b>가 떠요.</li></ul>'
++'<p id="soloProgress"></p>';
+var tip=document.getElementById('entrySoundTip');
+if(tip&&tip.parentNode)tip.parentNode.insertBefore(guide,tip);
+
+/* 2. 이어보기 단추 (입장 화면 + 목차) */
+var resume=document.createElement('button');resume.id='resumeBtn';resume.type='button';resume.hidden=true;
+var actions=document.querySelector('.entryActions');
+if(actions)actions.appendChild(resume);
+resume.onclick=function(){
+  var n=state.last;if(!(n>1))return;
+  try{selectPage(n-1);}catch(e){location.hash=String(n);}
+  var enter=document.getElementById('entryEnter');
+  if(enter&&!enter.hidden)enter.click();
+};
+function refreshResume(){
+  var show=state.last>1;
+  resume.hidden=!show;
+  if(show)resume.textContent='이어서 보기 ('+state.last+'번 화면)';
+  var sp=document.getElementById('soloProgress');
+  if(sp)sp.textContent=state.seen.length?('지금까지 '+state.seen.length+'화면을 봤어요 · 전체 진도 '+pct()+'%'):'아직 본 화면이 없어요. 오늘 20화면부터 시작해 보세요.';
+}
+
+/* 목차 진도 + 장 완료 표시 */
+var tocBar=document.createElement('div');tocBar.id='tocProgress';
+var tocGrid=document.getElementById('tocGrid');
+if(tocGrid&&tocGrid.parentNode)tocGrid.parentNode.insertBefore(tocBar,tocGrid);
+function chapterRanges(){
+  var r={};try{PANELS.forEach(function(p,i){var c=p.ch;if(!r[c])r[c]=[i+1,i+1];else r[c][1]=i+1;});}catch(e){}
+  return r;
+}
+function refreshToc(){
+  tocBar.innerHTML='<b>전체 진도 '+pct()+'%</b> · 본 화면 '+state.seen.length+' / '+total()
+    +(state.last>1?' · 마지막으로 본 곳 '+state.last+'번 화면':'')
+    +(state.last>1?' <button type="button" id="tocResume">이어서 보기 ('+state.last+'번)</button>':'');
+  var tr=document.getElementById('tocResume');
+  if(tr)tr.onclick=function(){try{selectPage(state.last-1);}catch(e){location.hash=String(state.last);}};
+  var ranges=chapterRanges();
+  document.querySelectorAll('.tocButton').forEach(function(b){
+    var rg=ranges[b.dataset.chapter];if(!rg)return;
+    var seenIn=state.seen.filter(function(n){return n>=rg[0]&&n<=rg[1];}).length;
+    var cnt=rg[1]-rg[0]+1;
+    var badge=b.querySelector('.tocSeen');
+    if(!badge){badge=document.createElement('span');badge.className='tocSeen';b.appendChild(badge);}
+    badge.textContent=seenIn>=cnt?' · ✓ 완료':(seenIn>0?' · '+seenIn+'/'+cnt+' 봄':'');
+  });
+}
+var tocBtn=document.getElementById('tocBtn');
+if(tocBtn)tocBtn.addEventListener('click',function(){setTimeout(refreshToc,50);});
+
+/* 본 화면 기록 */
+function record(){
+  var n=currentScene();if(!n)return;
+  var changed=false;
+  if(state.seen.indexOf(n)<0){state.seen.push(n);state.seen.sort(function(a,b){return a-b;});changed=true;}
+  if(state.last!==n){state.last=n;changed=true;}
+  if(changed){saveSeen(state);refreshResume();}
+  wrapTermsInCurrent();
+}
+
+/* 3. 어려운 말 눌러서 뜻 보기 */
+var pop=document.createElement('div');pop.id='termPop';pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-live','polite');
+pop.innerHTML='<b id="termPopTitle"></b><p id="termPopBody"></p><button type="button" id="termPopClose">닫기</button>';
+document.body.appendChild(pop);
+pop.querySelector('#termPopClose').onclick=function(){pop.hidden=true;};
+function showTerm(k){
+  pop.querySelector('#termPopTitle').textContent=k;
+  pop.querySelector('#termPopBody').textContent=TERMS[k];
+  pop.hidden=false;
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest?e.target.closest('.termTap'):null;
+  if(t){e.preventDefault();e.stopPropagation();showTerm(t.dataset.term);return;}
+  if(!pop.hidden&&!pop.contains(e.target))pop.hidden=true;
+},true);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&!pop.hidden){pop.hidden=true;e.stopPropagation();}
+  var t=e.target&&e.target.classList&&e.target.classList.contains('termTap')?e.target:null;
+  if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showTerm(t.dataset.term);}
+},true);
+
+var keys=Object.keys(TERMS).sort(function(a,b){return b.length-a.length;});
+function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+var termRe=new RegExp('('+keys.map(escRe).join('|')+')','g');
+var SKIP={SCRIPT:1,STYLE:1,CODE:1,PRE:1,TEXTAREA:1,INPUT:1,BUTTON:1,A:1,SELECT:1,SVG:1,OPTION:1};
+function wrapNode(node){
+  var text=node.nodeValue;if(!text||text.length<2)return;
+  termRe.lastIndex=0;if(!termRe.test(text))return;
+  var frag=document.createDocumentFragment(),last=0,m;termRe.lastIndex=0;
+  while((m=termRe.exec(text))){
+    var term=m[1],idx=m.index;
+    /* 영어 용어는 낱말 경계 확인 (다른 영어 단어 속 일부 방지) */
+    if(/^[A-Za-z]/.test(term)){
+      var before=text[idx-1]||'',after=text[idx+term.length]||'';
+      if(/[A-Za-z0-9_]/.test(before)||/[A-Za-z0-9_]/.test(after))continue;
+    }
+    if(idx>last)frag.appendChild(document.createTextNode(text.slice(last,idx)));
+    var sp=document.createElement('span');sp.className='termTap';sp.dataset.term=term;
+    sp.tabIndex=0;sp.setAttribute('role','button');sp.title='눌러서 뜻 보기';sp.textContent=term;
+    frag.appendChild(sp);last=idx+term.length;
+  }
+  if(last===0)return;
+  if(last<text.length)frag.appendChild(document.createTextNode(text.slice(last)));
+  node.parentNode.replaceChild(frag,node);
+}
+function wrapTermsInCurrent(){
+  var n=currentScene();if(!n)return;
+  var sec;try{sec=readerSections[n-1];}catch(e){return;}
+  if(!sec)return;
+  var sig=String(sec.textContent.length);
+  if(sec.dataset.termSig===sig)return;
+  sec.dataset.termSig=sig;
+  var walker=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:function(node){
+    var el=node.parentElement;
+    while(el&&el!==sec){
+      if(SKIP[el.tagName])return NodeFilter.FILTER_REJECT;
+      if(el.classList&&(el.classList.contains('termTap')||el.classList.contains('easyHelp')||el.classList.contains('offlineLab')||el.classList.contains('visual')))return NodeFilter.FILTER_REJECT;
+      el=el.parentElement;
+    }
+    return NodeFilter.FILTER_ACCEPT;
+  }});
+  var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(wrapNode);
+}
+
+refreshResume();refreshToc();record();
+setInterval(record,900);
+window.addEventListener('hashchange',function(){setTimeout(record,60);});
+})();
+
 </script></body></html>
