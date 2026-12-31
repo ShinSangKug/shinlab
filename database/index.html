@@ -4297,35 +4297,41 @@ window.addEventListener('hashchange',function(){setTimeout(record,60);});
 })();
 
 </script><style>
-.speedBtns{display:inline-flex;gap:6px;margin-left:8px;flex-wrap:wrap}
-.speedBtns button{padding:8px 13px;border:2px solid #a9c3e5;border-radius:10px;background:#fff;color:#184873;font-weight:800;cursor:pointer;font-size:15px}
-.speedBtns button.on{background:#1763bd;border-color:#1763bd;color:#fff}
+/* 배속 단추 하나로 합침 (2026-12-31 사용자 지적: 배속 버튼 어디 있어?) */
+.speedBtns{display:none!important}
+#paceRate,#introPaceRate{font-size:19px!important;font-weight:900!important;background:#155a96!important;color:#fff!important;border-color:#155a96!important;min-height:48px!important}
+#paceRate small,#introPaceRate small{display:none!important}
 </style>
 <script>
 (function(){
 'use strict';
 var RATES=[0.8,1,1.5,2];
-function label(r){return (r===1?'1':String(r))+'배속';}
+function cur(){var r=Number(window.lessonPlaybackRate);return RATES.indexOf(r)>=0?r:0.8;}
+function label(r){return '속도 '+(r===1?'1':String(r))+'×';}
 function paint(){
-  document.querySelectorAll('.speedBtns button').forEach(function(b){
-    b.classList.toggle('on',Number(b.dataset.rate)===window.lessonPlaybackRate);
-    b.setAttribute('aria-pressed',String(Number(b.dataset.rate)===window.lessonPlaybackRate));
+  document.querySelectorAll('#paceRate,#introPaceRate').forEach(function(b){
+    var t=label(cur());
+    if(b.textContent!==t)b.textContent=t;
+    b.setAttribute('aria-label','음성 속도 바꾸기. 지금 '+t+'. 누르면 다음 속도로 바뀝니다. 0.8, 1, 1.5, 2배속 순서입니다.');
+    b.title='누르면 속도가 바뀝니다: 0.8× → 1× → 1.5× → 2×';
+    b.removeAttribute('aria-pressed');
   });
 }
-function mount(){
-  document.querySelectorAll('.lessonPace').forEach(function(bar){
-    if(bar.querySelector('.speedBtns'))return;
-    var wrap=document.createElement('span');wrap.className='speedBtns';wrap.setAttribute('role','group');wrap.setAttribute('aria-label','음성 속도 고르기');
-    RATES.forEach(function(r){
-      var b=document.createElement('button');b.type='button';b.dataset.rate=r;b.textContent=label(r);
-      b.onclick=function(){if(window.setLessonRate)window.setLessonRate(r);paint();};
-      wrap.appendChild(b);
-    });
-    bar.appendChild(wrap);
+function takeOver(){
+  document.querySelectorAll('#paceRate,#introPaceRate').forEach(function(b){
+    if(b.dataset.cycleSpeed)return;
+    b.dataset.cycleSpeed='1';
+    b.onclick=function(){
+      var next=RATES[(RATES.indexOf(cur())+1)%RATES.length];
+      if(window.setLessonRate)window.setLessonRate(next);
+      paint();
+    };
   });
   paint();
 }
-mount();setInterval(mount,1500);
+if(Number(window.lessonPlaybackRate)===0.5&&window.setLessonRate)window.setLessonRate(0.8);
+takeOver();
+setInterval(takeOver,600);
 })();
 </script>
 <style>
