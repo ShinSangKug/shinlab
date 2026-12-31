@@ -3855,7 +3855,7 @@ const line=box.querySelector('.captionLine[data-i="'+idx+'"]');if(!line)return;l
  let ordinaryRate=[.8,1,1.5,2].includes(window.lessonPlaybackRate)?window.lessonPlaybackRate:.8;
  function makePaceBar(prefix,place){
   const bar=document.createElement('div');bar.className='lessonPace';bar.setAttribute('role','group');bar.setAttribute('aria-label','강사 음성 재생 조절');
-  const replay=document.createElement('button');replay.id=prefix==='intro'?'introReplay':'paceReplay';replay.type='button';replay.textContent='↻ 다시 듣기';replay.setAttribute('aria-label',prefix==='intro'?'교안 소개 다시 듣기':'현재 설명 다시 듣기');
+  const replay=document.createElement('button');replay.id=prefix==='intro'?'introReplay':'paceReplay';replay.type='button';replay.textContent='다시듣기';replay.setAttribute('aria-label',prefix==='intro'?'교안 소개 다시 듣기':'현재 설명 다시 듣기');
   const slow=document.createElement('button');slow.id=prefix==='intro'?'introPaceRate':'paceRate';slow.type='button';slow.setAttribute('aria-label','0.5배속 전환');slow.innerHTML='<span>0.5배속</span><small></small>';
   bar.append(replay,slow);place.prepend(bar);return {bar,replay,slow};
  }
@@ -4298,22 +4298,23 @@ window.addEventListener('hashchange',function(){setTimeout(record,60);});
 })();
 
 </script><style>
-/* 배속 단추 4개 나란히 (2026-12-31 사용자 요청: 나눠서 여러 개로) */
+/* 다시듣기+배속 단추 4개 같은 크기 한 줄 (2026-12-31 사용자 지적: 단추가 잘리고 어긋남, 2배속 제거) */
 .speedBtns{display:none!important}
 #paceRate,#introPaceRate{display:none!important}
-.rateBtns{grid-column:1/-1;flex:1 1 100%;display:flex;gap:8px;width:100%;margin:2px 0;flex-wrap:wrap}
-.rateBtns button{flex:1 1 0;min-height:52px;padding:10px 4px;border:2px solid #a9c4df;border-radius:12px;background:#eef5fc;color:#154b75;font-size:18px;font-weight:900;cursor:pointer;white-space:nowrap}
-.rateBtns button.on{background:#155a96;border-color:#155a96;color:#fff;box-shadow:0 0 0 3px #afdaff}
-@media(max-width:700px){.rateBtns button{min-height:54px;font-size:17px}}
+#simpleNav .lessonPace,#courseIntro .lessonPace{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;justify-content:stretch;width:100%;max-width:100%;box-sizing:border-box;padding:0;margin:0;min-width:0}
+#simpleNav .lessonPace>button,#courseIntro .lessonPace>button{width:100%;min-width:0;max-width:none;height:54px;min-height:54px;box-sizing:border-box;padding:4px 2px;border:2px solid #a9c4df;border-radius:12px;background:#eef5fc;color:#154b75;font-size:17px;font-weight:900;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:clip;line-height:1.15}
+#simpleNav .lessonPace>button.rateBtn.on,#courseIntro .lessonPace>button.rateBtn.on{background:#155a96!important;border-color:#155a96!important;color:#fff!important;box-shadow:0 0 0 3px #afdaff}
+@media(max-width:700px){#simpleNav .lessonPace,#courseIntro .lessonPace{gap:5px}#simpleNav .lessonPace>button,#courseIntro .lessonPace>button{height:52px;min-height:52px;font-size:16px;padding:4px 1px}}
+@media(max-width:360px){#simpleNav .lessonPace>button,#courseIntro .lessonPace>button{font-size:15px}}
 </style>
 <script>
 (function(){
 'use strict';
-var RATES=[0.8,1,1.5,2];
-function cur(){var r=Number(window.lessonPlaybackRate);return RATES.indexOf(r)>=0?r:0.8;}
+var RATES=[0.8,1,1.5];
+function cur(){var r=Number(window.lessonPlaybackRate);return RATES.indexOf(r)>=0?r:1;}
 function label(r){return (r===1?'1':String(r))+'배속';}
 function paint(){
-  document.querySelectorAll('.rateBtns button').forEach(function(b){
+  document.querySelectorAll('.lessonPace>button.rateBtn').forEach(function(b){
     var on=Number(b.dataset.rate)===cur();
     b.classList.toggle('on',on);
     b.setAttribute('aria-pressed',String(on));
@@ -4321,22 +4322,18 @@ function paint(){
 }
 function mount(){
   document.querySelectorAll('.lessonPace').forEach(function(bar){
-    if(bar.querySelector('.rateBtns'))return;
-    var wrap=document.createElement('div');
-    wrap.className='rateBtns';wrap.setAttribute('role','group');
-    wrap.setAttribute('aria-label','음성 속도 고르기');
+    if(bar.querySelector('button.rateBtn'))return;
     RATES.forEach(function(r){
       var b=document.createElement('button');
-      b.type='button';b.dataset.rate=r;b.textContent=label(r);
+      b.type='button';b.className='rateBtn';b.dataset.rate=r;b.textContent=label(r);
       b.setAttribute('aria-label','음성 '+label(r)+'으로 듣기');
       b.onclick=function(){if(window.setLessonRate)window.setLessonRate(r);paint();};
-      wrap.appendChild(b);
+      bar.appendChild(b);
     });
-    bar.appendChild(wrap);
   });
   paint();
 }
-if(Number(window.lessonPlaybackRate)===0.5&&window.setLessonRate)window.setLessonRate(0.8);
+if(window.setLessonRate&&(Number(window.lessonPlaybackRate)===0.5||Number(window.lessonPlaybackRate)===2||RATES.indexOf(Number(window.lessonPlaybackRate))<0))window.setLessonRate(1);
 mount();
 setInterval(mount,800);
 })();
@@ -4483,6 +4480,37 @@ setInterval(function(){
   document.querySelectorAll('audio,video').forEach(function(a){if(!a.paused)a.pause();});
   if(window.speechSynthesis&&speechSynthesis.speaking)speechSynthesis.cancel();
 },400);
+})();
+</script>
+<style>
+/* 배속 적용 보강: 재생 시작·속도 변경 모두 현재 배속 적용 */
+</style>
+<script>
+(function(){
+'use strict';
+var RATES=[0.8,1,1.5];
+function rate(){var r=Number(window.lessonPlaybackRate);return RATES.indexOf(r)>=0?r:1;}
+function applyAll(){var r=rate();document.querySelectorAll('audio,video').forEach(function(a){try{a.playbackRate=r;a.preservesPitch=true;}catch(e){}});}
+var prevSet=window.setLessonRate;
+if(prevSet&&!prevSet.__rateWrapped){
+  var wrapped=function(r){
+    if(RATES.indexOf(Number(r))<0)r=1;
+    prevSet(r);
+    applyAll();
+  };
+  wrapped.__rateWrapped=true;
+  window.setLessonRate=wrapped;
+}
+var prevPlay=HTMLMediaElement.prototype.play;
+if(!prevPlay.__rateWrapped){
+  var play=function(){
+    try{this.playbackRate=rate();this.preservesPitch=true;}catch(e){}
+    return prevPlay.apply(this,arguments);
+  };
+  play.__rateWrapped=true;
+  HTMLMediaElement.prototype.play=play;
+}
+if(RATES.indexOf(Number(window.lessonPlaybackRate))<0&&window.setLessonRate)window.setLessonRate(1);
 })();
 </script>
 </body></html>
