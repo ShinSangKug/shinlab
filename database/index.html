@@ -4590,4 +4590,42 @@ setInterval(function(){mount();paint();},700);
 window.addEventListener('hashchange',function(){setTimeout(paint,60);});
 })();
 </script>
+
+<style>
+/* 모바일 아래 단추 얇게 + 본문 안 가리기 (2026-12-31 사용자 지적: 아래 잘려 보임, 191장면 전체 공통). 폰 너비 640px 이하에만 적용하고 PC 화면은 지금 크기 그대로 유지 */
+@media screen and (max-width:640px){
+  /* 아래 단추 영역: 3줄(배속/설명/장면) -> 2줄+위치 한 줄로 합침 */
+  body.simpleReader #readFooter{padding:4px 6px max(4px,env(safe-area-inset-bottom))!important}
+  body.simpleReader #simpleNav{display:grid!important;grid-template-columns:minmax(0,1.18fr) minmax(0,.86fr) minmax(0,1fr) minmax(0,1.18fr);grid-template-areas:"pace pace pace pace" "pos pos pos pos" "scenePrev prev next sceneNext";gap:4px 5px;align-items:stretch;width:100%}
+  #simpleNav .lessonPace{grid-area:pace}
+  #simpleNav .lessonPace>button,#courseIntro .lessonPace>button{height:40px!important;min-height:40px!important;font-size:15px!important;border-radius:10px}
+  #simpleNav #simplePosition{grid-area:pos;font-size:12px;line-height:1.25;padding:0}
+  #simpleNav #simplePosition small{display:inline!important;font-size:12px;margin-left:8px}
+  #simpleNav #sceneNav{display:contents!important}
+  #simpleNav #scenePosition{display:none!important}
+  #simpleNav #scenePrev{grid-area:scenePrev}
+  #simpleNav #sceneNext{grid-area:sceneNext}
+  #simpleNav #simplePrev{grid-area:prev}
+  #simpleNav #simpleNext{grid-area:next}
+  #simpleNav #scenePrev,#simpleNav #sceneNext,#simpleNav #simplePrev,#simpleNav #simpleNext{width:100%;min-width:0;height:44px;min-height:44px;box-sizing:border-box;padding:2px 1px;border-radius:10px;font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;line-height:1.15}
+  #simpleNav #scenePrev,#simpleNav #sceneNext{font-size:13.5px;border:2px solid #7fa8cf;background:#e8f2fd;color:#123f6e}
+  #simpleNav #scenePrev:disabled,#simpleNav #sceneNext:disabled{opacity:.42;background:#eef2f6;color:#64748b;border-color:#c3cedb}
+  /* 본문: 아래 여백을 넉넉히 줘서 스크롤하면 끝까지 다 보이게 */
+  body.simpleReader #readMain{scroll-padding-bottom:28px}
+  body.simpleReader .readerPage:not([hidden]){padding:8px 10px 36px!important}
+  body.simpleReader .readLeft h2{margin:0 0 6px}
+  body.simpleReader .teacherWrap{margin:0 0 6px}
+  .canvas{padding:8px}
+  /* 그림·표·코드·실습·답 고르기·모의시험 공통: 가로 넘침과 안쪽 스크롤 함정 방지 */
+  .canvas,.visual,.diagram,.tablewrap,.dbBox,.journeyLab,.offlineLab,.masteryBox,.schemaFill,.examBox{max-width:100%;box-sizing:border-box}
+  .tablewrap,.diagram,.visual:has(>svg.frame){overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .canvas pre{max-height:none;overflow-x:auto}
+  .canvas table{max-width:none}
+  textarea,input,select{max-width:100%;box-sizing:border-box}
+  .quizChoice,.masteryBox button,.offlineLab .actRow button,.examNav button{min-height:44px}
+  .examOpts label{padding:9px}
+  body.simpleReader[data-simple-phase=practice]:has(#p190:not([hidden])) #readMain{padding-bottom:36px!important}
+}
+@media print{#simpleNav{display:none!important}}
+</style>
 </body></html>
