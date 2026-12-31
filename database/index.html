@@ -4327,4 +4327,131 @@ function mount(){
 }
 mount();setInterval(mount,1500);
 })();
-</script></body></html>
+</script>
+<style>
+/* 그림 크게 보기 (2026-12-31 사용자 지적: 그림이 너무 작아 이해가 안 됨) */
+section.readerPage{grid-template-columns:minmax(280px,32%) minmax(0,1fr);gap:18px;padding:18px 18px 24px}
+.canvas{padding:12px}
+.canvas h3{font-size:23px}
+.canvas table{font-size:19px;line-height:1.65}
+.canvas td,.canvas th{padding:11px 10px}
+.canvas pre{font-size:16.5px;line-height:1.65}
+.compareCard p{font-size:19px}
+.erdNode small{font-size:15.5px}
+.entity span{font-size:16px}
+.diagram{overflow-x:auto;padding:4px}
+.diagram svg{min-width:620px}
+.canvas svg.frame{min-width:620px}
+.visual:has(>svg.frame){overflow-x:auto}
+.canvas{position:relative}
+.zoomBtn{position:absolute;top:8px;right:8px;z-index:6;background:#0b5fc0;color:#fff;border:2px solid #fff;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:850;box-shadow:0 3px 10px #12315a55;cursor:pointer}
+.zoomBtn:hover{background:#084a96}
+.zoomHint{font-size:14px;color:#315474;font-weight:700;margin:6px 2px 0;text-align:right}
+#zoomOverlay{position:fixed;inset:0;z-index:99998;background:rgba(10,25,45,.92);display:flex;flex-direction:column}
+#zoomOverlay[hidden]{display:none!important}
+.zoomBar{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;color:#fff;font-weight:800;font-size:16px}
+.zoomBar .zoomTitle{flex:1;min-width:0}
+.zoomBar button{background:#fff;color:#12315a;border:0;border-radius:999px;padding:9px 18px;font-size:16px;font-weight:850;cursor:pointer}
+.zoomBar button.on{background:#ffd049}
+.zoomScroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;cursor:grab;padding:14px}
+.zoomScroll:active{cursor:grabbing}
+.zoomInner{background:#f3faff;border-radius:14px;padding:18px;width:920px;max-width:none;margin:0 auto}
+.zoomInner .diagram svg,.zoomInner svg.frame{min-width:0}
+.zoomInner table{font-size:19px}
+@media(max-width:860px){
+  section.readerPage,section.readerPage.single{padding:12px 8px 20px}
+  .canvas{padding:8px;min-height:0}
+  .canvas .diagram svg{max-height:none;min-width:560px}
+  .canvas svg.frame{min-width:560px}
+  .canvas table{font-size:16px}
+  .canvas td,.canvas th{padding:9px 8px}
+  .canvas .dbBox td,.canvas .dbBox th{font-size:15px}
+  .canvas pre{font-size:15px}
+  .compareCard p{font-size:17px}
+  .zoomBtn{font-size:14px;padding:7px 13px}
+  .zoomInner{width:860px;padding:12px}
+}
+</style>
+<script>
+(function(){
+'use strict';
+var overlay=null,scrollBox=null,inner=null,zoomLevel=1.6;
+function build(){
+  overlay=document.createElement('div');overlay.id='zoomOverlay';overlay.hidden=true;
+  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','그림 크게 보기');
+  overlay.innerHTML='<div class="zoomBar"><span class="zoomTitle">그림 크게 보기 · 옆으로 밀어서 보세요</span>'
+    +'<button type="button" data-z="1.2">조금 크게</button>'
+    +'<button type="button" data-z="1.6">크게</button>'
+    +'<button type="button" data-z="2.3">아주 크게</button>'
+    +'<button type="button" data-z="close">✕ 닫기</button></div>'
+    +'<div class="zoomScroll"><div class="zoomInner"></div></div>';
+  document.body.appendChild(overlay);
+  scrollBox=overlay.querySelector('.zoomScroll');
+  inner=overlay.querySelector('.zoomInner');
+  overlay.querySelectorAll('.zoomBar button').forEach(function(b){
+    b.onclick=function(){
+      if(b.dataset.z==='close'){close();return;}
+      zoomLevel=Number(b.dataset.z);applyZoom();
+    };
+  });
+  scrollBox.addEventListener('click',function(e){if(e.target===scrollBox)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&overlay&&!overlay.hidden)close();});
+  var drag=null;
+  scrollBox.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,l:scrollBox.scrollLeft,t:scrollBox.scrollTop};});
+  scrollBox.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    scrollBox.scrollLeft=drag.l-(e.clientX-drag.x);
+    scrollBox.scrollTop=drag.t-(e.clientY-drag.y);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+    scrollBox.addEventListener(ev,function(){drag=null;});
+  });
+}
+function applyZoom(){
+  if(!inner)return;
+  inner.style.zoom=zoomLevel;
+  overlay.querySelectorAll('.zoomBar button[data-z]').forEach(function(b){
+    b.classList.toggle('on',Number(b.dataset.z)===zoomLevel);
+  });
+}
+function open(visual){
+  if(!overlay)build();
+  inner.innerHTML='';
+  var clone=visual.cloneNode(true);
+  clone.removeAttribute('data-panel');
+  clone.querySelectorAll('button,input,select,textarea,a').forEach(function(el){
+    el.setAttribute('tabindex','-1');
+    if('disabled' in el)el.disabled=true;
+  });
+  inner.appendChild(clone);
+  overlay.hidden=false;
+  applyZoom();
+  scrollBox.scrollLeft=0;scrollBox.scrollTop=0;
+}
+function close(){if(overlay)overlay.hidden=true;}
+function mount(){
+  document.querySelectorAll('.canvas').forEach(function(canvas){
+    if(canvas.querySelector('.zoomBtn'))return;
+    var visual=canvas.querySelector('.visual');
+    if(!visual)return;
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='zoomBtn';btn.textContent='🔍 크게 보기';
+    btn.setAttribute('aria-label','그림 크게 보기');
+    btn.onclick=function(e){e.stopPropagation();open(visual);};
+    canvas.appendChild(btn);
+    var hint=document.createElement('div');
+    hint.className='zoomHint';hint.textContent='그림을 누르면 크게 보여요';
+    if(canvas.parentNode)canvas.parentNode.insertBefore(hint,canvas.nextSibling);
+  });
+}
+document.addEventListener('click',function(e){
+  var visual=e.target.closest?e.target.closest('.canvas .visual'):null;
+  if(!visual)return;
+  if(e.target.closest('button,input,select,textarea,a,label,details,summary,[contenteditable]'))return;
+  open(visual);
+});
+mount();
+setInterval(mount,2000);
+})();
+</script>
+</body></html>
