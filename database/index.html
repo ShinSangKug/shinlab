@@ -3195,7 +3195,7 @@ const SP_FEEDBACK={"9:0":"v703","9:1":"v705","22:0":"v707","22:1":"v709","33:0":
 (function(){
  const body=document.body, btn=document.getElementById('soundBtn'),next=document.getElementById('simpleNext'),prev=document.getElementById('simplePrev');
  body.classList.add('voiceLesson');
- let enabled=true,active=null,token=0,timer=null,internal=false;window.lessonPlaybackRate=.8;try{const saved=Number(localStorage.getItem('shinmall-lesson-speed-v1'));if([.5,.8,1].includes(saved))window.lessonPlaybackRate=saved}catch{}
+ let enabled=true,active=null,token=0,timer=null,internal=false;window.lessonPlaybackRate=.8;try{const saved=Number(localStorage.getItem('shinmall-lesson-speed-v1'));if([.5,.8,1,1.5,2].includes(saved))window.lessonPlaybackRate=saved}catch{}
  try{enabled=localStorage.getItem('shinmall-sound-v1')!=='off'}catch{}
  // The legacy player is kept available to the help explanations but never competes with this player.
  voiceEnabled=false;
@@ -3851,7 +3851,7 @@ const line=box.querySelector('.captionLine[data-i="'+idx+'"]');if(!line)return;l
  const introToc=document.createElement('button');introToc.type='button';introToc.className='introTocBtn';introToc.textContent='교안 소개 · SQLD 취득 목표';introToc.style.cssText='margin:8px 0;width:100%;font-weight:800';introToc.onclick=()=>{document.getElementById('readToc').hidden=true;document.getElementById('tocBtn').setAttribute('aria-expanded','false');showCourseIntro()};document.getElementById('tocGrid').before(introToc);
 
  // One replay control and one slow-speed toggle. Changing the speed never restarts audio or advances a lesson.
- let ordinaryRate=window.lessonPlaybackRate===1?1:.8;
+ let ordinaryRate=[.8,1,1.5,2].includes(window.lessonPlaybackRate)?window.lessonPlaybackRate:.8;
  function makePaceBar(prefix,place){
   const bar=document.createElement('div');bar.className='lessonPace';bar.setAttribute('role','group');bar.setAttribute('aria-label','강사 음성 재생 조절');
   const replay=document.createElement('button');replay.id=prefix==='intro'?'introReplay':'paceReplay';replay.type='button';replay.textContent='↻ 다시 듣기';replay.setAttribute('aria-label',prefix==='intro'?'교안 소개 다시 듣기':'현재 설명 다시 듣기');
@@ -3862,7 +3862,7 @@ const line=box.querySelector('.captionLine[data-i="'+idx+'"]');if(!line)return;l
  function updatePaceControls(){
   for(const {slow} of [lessonControls,introControls]){const on=window.lessonPlaybackRate===.5;slow.setAttribute('aria-pressed',String(on));slow.querySelector('small').textContent=on?'켜짐 · 0.5×':'현재 '+window.lessonPlaybackRate+'×';slow.title=on?'기본 속도로 돌아가기':'절반 속도로 듣기'}
  }
- window.setLessonRate=function(rate){if(![.5,.8,1].includes(rate))return;if(rate!==.5)ordinaryRate=rate;window.lessonPlaybackRate=rate;try{localStorage.setItem('shinmall-lesson-speed-v1',String(rate));localStorage.setItem('shinmall-lesson-normal-speed-v1',String(ordinaryRate))}catch{}for(const a of [active,introAudio])if(a){a.playbackRate=rate;a.preservesPitch=true}updatePaceControls();};
+ window.setLessonRate=function(rate){if(![.5,.8,1,1.5,2].includes(rate))return;if(rate!==.5)ordinaryRate=rate;window.lessonPlaybackRate=rate;try{localStorage.setItem('shinmall-lesson-speed-v1',String(rate));localStorage.setItem('shinmall-lesson-normal-speed-v1',String(ordinaryRate))}catch{}for(const a of [active,introAudio])if(a){a.playbackRate=rate;a.preservesPitch=true}updatePaceControls();};
  try{if(window.lessonPlaybackRate===.5&&localStorage.getItem('shinmall-lesson-normal-speed-v1')==='1')ordinaryRate=1}catch{}
  for(const {slow} of [lessonControls,introControls])slow.onclick=()=>window.setLessonRate(window.lessonPlaybackRate===.5?ordinaryRate:.5);
  function enableNarrationForReplay(){if(!enabled){enabled=true;try{localStorage.setItem('shinmall-sound-v1','on')}catch{}}}
@@ -4296,4 +4296,35 @@ setInterval(record,900);
 window.addEventListener('hashchange',function(){setTimeout(record,60);});
 })();
 
+</script><style>
+.speedBtns{display:inline-flex;gap:6px;margin-left:8px;flex-wrap:wrap}
+.speedBtns button{padding:8px 13px;border:2px solid #a9c3e5;border-radius:10px;background:#fff;color:#184873;font-weight:800;cursor:pointer;font-size:15px}
+.speedBtns button.on{background:#1763bd;border-color:#1763bd;color:#fff}
+</style>
+<script>
+(function(){
+'use strict';
+var RATES=[0.8,1,1.5,2];
+function label(r){return (r===1?'1':String(r))+'배속';}
+function paint(){
+  document.querySelectorAll('.speedBtns button').forEach(function(b){
+    b.classList.toggle('on',Number(b.dataset.rate)===window.lessonPlaybackRate);
+    b.setAttribute('aria-pressed',String(Number(b.dataset.rate)===window.lessonPlaybackRate));
+  });
+}
+function mount(){
+  document.querySelectorAll('.lessonPace').forEach(function(bar){
+    if(bar.querySelector('.speedBtns'))return;
+    var wrap=document.createElement('span');wrap.className='speedBtns';wrap.setAttribute('role','group');wrap.setAttribute('aria-label','음성 속도 고르기');
+    RATES.forEach(function(r){
+      var b=document.createElement('button');b.type='button';b.dataset.rate=r;b.textContent=label(r);
+      b.onclick=function(){if(window.setLessonRate)window.setLessonRate(r);paint();};
+      wrap.appendChild(b);
+    });
+    bar.appendChild(wrap);
+  });
+  paint();
+}
+mount();setInterval(mount,1500);
+})();
 </script></body></html>
