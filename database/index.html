@@ -429,8 +429,9 @@ pre{white-space:pre-wrap!important;overflow-wrap:anywhere}
 (function(){
 var KEY='shinlab-db-unlocked',HASH='8a83355fbf15d5cc13ec1992fc0e47e1e38a6e0d3a0fb508321fef48e14dcf63';
 var gate=document.getElementById('pwGate');
-function unlock(){gate.remove();document.body.classList.remove('pwLocked');}
-try{if(sessionStorage.getItem(KEY)==='1'){unlock();return;}}catch(e){}
+function unlock(){window.__pwLocked=false;gate.remove();document.body.classList.remove('pwLocked');}
+window.__pwLocked=true;
+try{if(localStorage.getItem(KEY)==='1'||sessionStorage.getItem(KEY)==='1'){unlock();return;}}catch(e){}
 document.body.classList.add('pwLocked');
 document.getElementById('pwForm').addEventListener('submit',function(ev){
  ev.preventDefault();
@@ -439,7 +440,7 @@ document.getElementById('pwForm').addEventListener('submit',function(ev){
  if(!window.crypto||!crypto.subtle){err.textContent='이 브라우저에서는 확인할 수 없어요. 선생님께 알려 주세요.';return;}
  crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(buf){
   var hex=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0')}).join('');
-  if(hex===HASH){try{sessionStorage.setItem(KEY,'1')}catch(e){} unlock();}
+  if(hex===HASH){try{localStorage.setItem(KEY,'1');sessionStorage.setItem(KEY,'1')}catch(e){} unlock();}
   else{err.textContent='비밀번호가 맞지 않아요. 다시 넣어 주세요.';document.getElementById('pwInput').select();}
  }).catch(function(){err.textContent='확인하지 못했어요. 다시 넣어 주세요.';});
 });
@@ -4464,6 +4465,24 @@ document.addEventListener('click',function(e){
 });
 mount();
 setInterval(mount,2000);
+})();
+</script>
+
+<script>
+/* 비밀번호 화면이 떠 있는 동안 음성 재생 금지 (2026-12-31 버그 신고) */
+(function(){
+'use strict';
+function locked(){return !!document.getElementById('pwGate');}
+var origPlay=HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play=function(){
+  if(locked()){try{this.pause();}catch(e){} return Promise.resolve();}
+  return origPlay.apply(this,arguments);
+};
+setInterval(function(){
+  if(!locked())return;
+  document.querySelectorAll('audio,video').forEach(function(a){if(!a.paused)a.pause();});
+  if(window.speechSynthesis&&speechSynthesis.speaking)speechSynthesis.cancel();
+},400);
 })();
 </script>
 </body></html>
