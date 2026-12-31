@@ -4513,4 +4513,81 @@ if(!prevPlay.__rateWrapped){
 if(RATES.indexOf(Number(window.lessonPlaybackRate))<0&&window.setLessonRate)window.setLessonRate(1);
 })();
 </script>
+
+<style>
+/* 이전/다음 장면 이동 단추 (2026-12-31 사용자 지적: 장면 돌아가기 단추가 없음) */
+#simpleNav #sceneNav{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:stretch;width:100%;max-width:100%;box-sizing:border-box;margin:0;padding:0}
+#simpleNav #sceneNav>button{width:100%;min-width:0;height:52px;min-height:52px;box-sizing:border-box;padding:4px 6px;border:2px solid #7fa8cf;border-radius:12px;background:#e8f2fd;color:#123f6e;font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;line-height:1.15;cursor:pointer}
+#simpleNav #sceneNav>button:hover:not(:disabled){background:#d7e9fb}
+#simpleNav #sceneNav>button:disabled{opacity:.42;cursor:default;background:#eef2f6;color:#64748b;border-color:#c3cedb}
+#scenePosition{display:flex;align-items:center;justify-content:center;min-width:96px;padding:0 4px;color:#35516e;font-size:15px;font-weight:850;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:700px){#simpleNav #sceneNav{gap:6px}#simpleNav #sceneNav>button{height:52px;min-height:52px;font-size:16px;padding:4px 2px}#scenePosition{min-width:88px;font-size:14px}}
+@media(max-width:360px){#simpleNav #sceneNav>button{font-size:15px}#scenePosition{min-width:80px;font-size:13px}}
+@media print{#sceneNav{display:none!important}}
+</style>
+<script>
+(function(){
+'use strict';
+var nav=null,prevBtn=null,nextBtn=null,pos=null;
+function total(){try{return readerSections.length||191;}catch(e){return 191;}}
+function currentScene(){
+  try{var i=readerSections.findIndex(function(sec){return !sec.hidden;});if(i>=0)return i+1;}catch(e){}
+  var n=Number(location.hash.slice(1));
+  return Number.isInteger(n)&&n>=1&&n<=total()?n:1;
+}
+function saveResume(n){
+  try{
+    var key='shinlab-db-seen-v1',d=JSON.parse(localStorage.getItem(key)||'null');
+    if(!d||!Array.isArray(d.seen))d={seen:[],last:0};
+    if(d.seen.indexOf(n)<0){d.seen.push(n);d.seen.sort(function(a,b){return a-b;});}
+    d.last=n;
+    localStorage.setItem(key,JSON.stringify(d));
+  }catch(e){}
+  try{localStorage.setItem('shinmall-lesson-position-v1',JSON.stringify({scene:n,step:0,phase:'steps'}));}catch(e){}
+}
+function paint(){
+  if(!prevBtn||!nextBtn||!pos)return;
+  var n=currentScene(),t=total();
+  pos.textContent='장면 '+n+' / '+t;
+  prevBtn.disabled=n<=1;
+  nextBtn.disabled=n>=t;
+  prevBtn.setAttribute('aria-label',n>1?'이전 장면 '+(n-1)+'번으로 이동':'이전 장면 없음');
+  nextBtn.setAttribute('aria-label',n<t?'다음 장면 '+(n+1)+'번으로 이동':'다음 장면 없음');
+}
+function go(delta){
+  if(document.getElementById('pwGate'))return;
+  var intro=document.getElementById('courseIntro');
+  if(intro&&!intro.hidden)return;
+  var target=currentScene()+delta;
+  if(target<1||target>total())return;
+  try{selectPage(target-1);}catch(e){location.hash=String(target);}
+  saveResume(target);
+  paint();
+  setTimeout(function(){saveResume(currentScene());paint();},120);
+}
+function mount(){
+  var simpleNav=document.getElementById('simpleNav');
+  if(!simpleNav)return;
+  if(document.getElementById('sceneNav')){paint();return;}
+  nav=document.createElement('div');
+  nav.id='sceneNav';
+  nav.setAttribute('role','group');
+  nav.setAttribute('aria-label','장면 이동');
+  prevBtn=document.createElement('button');
+  prevBtn.id='scenePrev';prevBtn.type='button';prevBtn.textContent='◀ 이전 장면';
+  pos=document.createElement('div');
+  pos.id='scenePosition';pos.setAttribute('aria-live','polite');
+  nextBtn=document.createElement('button');
+  nextBtn.id='sceneNext';nextBtn.type='button';nextBtn.textContent='다음 장면 ▶';
+  prevBtn.onclick=function(){go(-1);};
+  nextBtn.onclick=function(){go(1);};
+  nav.append(prevBtn,pos,nextBtn);
+  simpleNav.appendChild(nav);
+  paint();
+}
+mount();
+setInterval(function(){mount();paint();},700);
+window.addEventListener('hashchange',function(){setTimeout(paint,60);});
+})();
+</script>
 </body></html>
