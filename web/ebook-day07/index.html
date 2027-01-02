@@ -1005,7 +1005,7 @@ addEventListener("DOMContentLoaded", () => {
   const go0 = goToPage; goToPage = function (i) { if (!SV.state().on) return go0(i); SV.to(i, 0); toggleToc(false); };
   const r0 = renderBook; renderBook = function (d) { if (!SV.state().on) r0(d); };
   const c = document.querySelector(".viewer-controls"), b = document.createElement("button"); b.className = "btn btn-primary"; b.textContent = "🖥️ 수업 화면"; b.onclick = () => SV.set(true); c && c.prepend(b);
-  const f = SV.find(location.hash); if (f) currentIndex = f[0]; let v = "1"; try { v = localStorage.getItem("ebook_view") || "1"; } catch (e) {} if (v === "1") { SV.set(true); if (f) SV.to(...f); }
+  const h0 = location.hash, f = SV.find(h0); if (f) currentIndex = f[0]; let v = "1"; try { v = localStorage.getItem("ebook_view") || "1"; } catch (e) {} if (v === "1") { SV.set(true); if (f) SV.to(...SV.find(h0)); }
 });
 </script>
 <div class="print-all" id="printAll"></div>
